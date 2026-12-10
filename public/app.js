@@ -24,6 +24,7 @@ const cfg = {
   // 自动切换模式：所有人默认开（含博主模式）；?auto=0 或工具栏取消勾选可关闭
   autoMode: params.has('auto') ? params.get('auto') !== '0' : store.get('autoMode', true),
   scan: store.get('scan', true),
+  wall: params.get('wall') || store.get('wall', 'meadow'), // 桌面壁纸：meadow 青青草原（默认）/ sea 海边
   model: params.get('model') || 'moss-live-1.1',
   date: params.get('date') || (BELA ? '2026.12.14' : null), // 博主模式固定实拍日 12.14（还剩 18 天）
 };
@@ -1408,6 +1409,7 @@ const actions = {
     if (cfg.age && !cfg.who) cfg.who = `${cfg.age} 岁的我`;
     cfg.autoLook = $('.js-auto-look').checked;
     cfg.scan = $('.js-scan').checked;
+    cfg.wall = $('.js-wall').value; store.set('wall', cfg.wall); desk.dataset.wall = cfg.wall;
     store.set('who', cfg.who); store.set('age', cfg.age); store.set('autoLook', cfg.autoLook); store.set('scan', cfg.scan);
     screenEl.classList.toggle('noscan', !cfg.scan);
     applyWho(); closeWin('w-settings');
@@ -1458,7 +1460,7 @@ document.addEventListener('click', e => {
 });
 function fillSettings() {
   $('.js-who-input').value = cfg.who; $('.js-age-input').value = cfg.age || '';
-  $('.js-auto-look').checked = !!cfg.autoLook; $('.js-scan').checked = !!cfg.scan;
+  $('.js-auto-look').checked = !!cfg.autoLook; $('.js-scan').checked = !!cfg.scan; $('.js-wall').value = cfg.wall;
 }
 $('.js-key-input').addEventListener('keydown', e => e.key === 'Enter' && actions['save-key']());
 $$('.js-auto-mode').forEach(x => x.addEventListener('change', e => actions['toggle-auto'](e)));
@@ -1499,6 +1501,7 @@ window.addEventListener('resize', fitScreen);
 /* ======================= 启动 ======================= */
 (async function boot() {
   screenEl.classList.toggle('noscan', !cfg.scan);
+  desk.dataset.wall = cfg.wall === 'sea' ? 'sea' : 'meadow';
   applyWho();
   buildCalendar();
   fitScreen();
