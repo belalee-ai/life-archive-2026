@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>2008 年的电脑屏幕 · 时代样稿</title>
+<style>
+/* 2008：CRT 显示器 + 点阵宋体 + 窗口“啪”一下出现，没有缓动、没有柔和投影 */
+:root {
+  --px: 'SimSun', 'NSimSun', 'Songti SC', 'STSong', serif;
+  --cur-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='30' viewBox='0 0 11 15' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H7v1h1v1h1v2H8v1H7v-1H6v-2H5v-1H4v1H3v1H2v1H0z' fill='%23000'/%3E%3Cpath d='M1 2h1v1h1v1h1v1h1v1h1v1h1v1h1v1H6v1h1v1h1v1H7v-2H6v-1H5V9H4v1H3v1H2v1H1z' fill='%23fff'/%3E%3C/svg%3E") 1 1, default;
+  --cur-hand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='28' viewBox='0 0 13 14' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h2v5h1V4h2v1h1v1h1v1h1v5h-1v2H4v-1H3v-1H2V9H1V7h1V6h2z' fill='%23000'/%3E%3Cpath d='M5 1v6h1V5h1v2h1V6h1v1h1V8h1v4h-1v1H5v-1H4v-1H3V9H2V8h1v1h1V1z' fill='%23fff'/%3E%3C/svg%3E") 7 1, pointer;
+  --cur-wait: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='30' viewBox='0 0 11 15' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h11v2H10v2H9v2H8v1H7v1h1v1h1v2h1v2h1v2H0v-2h1v-2h1V9h1V8h1V7H3V6H2V4H1V2H0z' fill='%23000'/%3E%3Cpath d='M1 1h9v1H9v2H8v2H7v1H6v1h1v1h1v2h1v2H2v-2h1V9h1V8h1V7H4V6H3V4H2V2H1z' fill='%23fff'/%3E%3Cpath d='M3 3h5v1H7v1H4V4H3zM4 11h3v1h1v1H3v-1h1z' fill='%23C9A44C'/%3E%3C/svg%3E") 5 7, wait;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: #23201D; color: #F6F1E6; font-family: 'PingFang SC', system-ui, sans-serif; cursor: var(--cur-arrow); display: flex; flex-direction: column; align-items: center; }
+button { font: inherit; color: inherit; cursor: var(--cur-hand); }
+
+.ctl { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; padding: 12px 16px 6px; font-size: 13px; }
+.ctl .seg { display: inline-flex; border: 1.5px solid #F6F1E6; border-radius: 999px; overflow: hidden; }
+.ctl .seg button { background: none; border: 0; padding: 6px 13px; }
+.ctl .seg button.on { background: #F6F1E6; color: #23201D; font-weight: 600; }
+.ctl .plain { background: none; border: 1.5px solid #F6F1E6; border-radius: 999px; padding: 6px 13px; }
+.ctl small { opacity: .6; }
+
+/* ===== CRT 显示器外壳 ===== */
+.monitor { margin: 8px auto 24px; padding: 34px 38px 56px; background: linear-gradient(180deg, #E4DDCB, #CFC7B2); border-radius: 26px 26px 22px 22px; box-shadow: inset 0 2px 0 #F4EFE0, inset 0 -4px 0 #B3AA93, 0 30px 60px rgba(0,0,0,.5); position: relative; width: min(1000px, 96vw); }
+.monitor::after { content: "2026"; position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); color: #8E856F; font: 700 13px/1 Georgia, serif; letter-spacing: 4px; }
+.led { position: absolute; right: 52px; bottom: 22px; width: 9px; height: 9px; border-radius: 50%; background: #3BD16F; box-shadow: 0 0 6px #3BD16F; }
+.led.off { background: #5A5244; box-shadow: none; }
+.btn-power { position: absolute; right: 72px; bottom: 16px; width: 22px; height: 18px; border-radius: 4px; background: #CFC7B2; border: 1px solid #A69D86; box-shadow: inset 0 1px 0 #F4EFE0; padding: 0; }
+.bezel { background: #111; border-radius: 18px; padding: 16px; box-shadow: inset 0 0 0 2px #0a0a0a, inset 0 6px 18px rgba(0,0,0,.8); }
+.screen { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 14px / 18px; overflow: hidden; background: #000; }
+.vp { position: absolute; left: 0; top: 0; width: 800px; height: 600px; transform-origin: 0 0; }
+
+/* CRT 效果：扫描线、暗角、轻微闪烁、玻璃反光 */
+.crt::before { content: ""; position: absolute; inset: 0; z-index: 50; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.05) 0 1px, transparent 1px 4px); transition: opacity .2s; }
+.crt.noscan::before { opacity: 0; }
+.crt::after { content: ""; position: absolute; inset: 0; z-index: 51; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 68%, rgba(0,0,0,.32) 100%), linear-gradient(160deg, rgba(255,255,255,.05) 0%, transparent 30%); animation: flick 4s steps(1) infinite; }
+@keyframes flick { 0%, 100% { opacity: 1; } 47% { opacity: .96; } 48% { opacity: 1; } }
+.off .desk, .off .crt::before { visibility: hidden; }
+/* 开机：一条亮线展开成画面 */
+.boot { position: absolute; inset: 0; z-index: 60; background: #000; pointer-events: none; display: none; }
+.boot i { position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: #fff; box-shadow: 0 0 20px #fff; transform: scaleX(0); }
+.booting .boot { display: block; }
+.booting .boot i { animation: line .5s steps(6) forwards; }
+.booting .boot { animation: open .45s .5s steps(5) forwards; }
+@keyframes line { to { transform: scaleX(1); } }
+@keyframes open { to { clip-path: inset(50% 0 50% 0); } }
+
+/* ===== 桌面（800×600 逻辑像素） ===== */
+.desk { position: absolute; inset: 0; font-family: var(--px); font-size: 13px; -webkit-font-smoothing: none; color: #000; }
+.wall { position: absolute; inset: 0 0 30px 0; }
+.s-xp .wall { background: radial-gradient(ellipse 70% 55% at 30% 30%, rgba(255,255,255,.22), transparent 70%), linear-gradient(160deg, #3F7FD9 0%, #2E64C4 55%, #234FA6 100%); }
+.s-98 .wall { background: #2C8A8A; }
+
+.icon { position: absolute; width: 74px; display: grid; justify-items: center; gap: 3px; background: none; border: 0; padding: 2px; color: #fff; }
+.icon svg { width: 32px; height: 32px; }
+.icon span { padding: 1px 3px; text-shadow: 1px 1px 0 #000; }
+.s-98 .icon span { text-shadow: none; }
+.icon.sel span { background: #0A246A; text-shadow: none; outline: 1px dotted #fff; }
+.icon.sel svg { filter: brightness(.7) sepia(1) hue-rotate(180deg) saturate(3); }
+
+/* 窗口：两种时代皮肤 */
+.win { position: absolute; display: none; min-width: 300px; }
+.win.open { display: block; }
+.s-xp .win { background: #ECE9D8; border: 3px solid #0A3FB8; border-top: 0; border-radius: 7px 7px 0 0; box-shadow: 2px 2px 0 rgba(0,0,0,.35); }
+.s-xp .tb { height: 26px; display: flex; align-items: center; padding: 0 4px 0 8px; gap: 6px; border-radius: 6px 6px 0 0; margin: 0 -3px; color: #fff; font-weight: bold; font-size: 13px; text-shadow: 1px 1px 0 #0B2C7A;
+  background: linear-gradient(180deg, #3D8DF5 0%, #0A5BE0 12%, #0751D9 50%, #0446C4 88%, #0A3FB8 100%); }
+.s-xp .win.inactive .tb { background: linear-gradient(180deg, #9DB9EB, #7A9BDD); }
+.s-xp .x { width: 21px; height: 21px; border: 1px solid #fff; border-radius: 3px; background: linear-gradient(180deg, #E8826A, #C8411F); color: #fff; font: bold 13px/1 Arial; padding: 0; }
+.s-98 .win { background: #C0C0C0; border: 2px solid; border-color: #DFDFDF #000 #000 #DFDFDF; box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #808080; padding: 2px; }
+.s-98 .tb { height: 20px; display: flex; align-items: center; padding: 0 2px 0 4px; gap: 4px; color: #fff; font-weight: bold; background: linear-gradient(90deg, #000080, #1084D0); }
+.s-98 .win.inactive .tb { background: linear-gradient(90deg, #808080, #B5B5B5); }
+.s-98 .x { width: 16px; height: 14px; background: #C0C0C0; color: #000; border: 1px solid; border-color: #fff #000 #000 #fff; font: bold 11px/1 Arial; padding: 0; }
+.tb .ti { width: 16px; height: 16px; } .tb .t { flex: 1; white-space: nowrap; }
+.body { padding: 14px 14px 10px; display: flex; gap: 12px; align-items: flex-start; }
+.body .ico svg { width: 32px; height: 32px; }
+.body p { margin: 0; font-size: 17px; line-height: 1.6; }
+.body p.sub { font-size: 14px; margin-top: 4px; }
+.btns { display: flex; justify-content: center; gap: 8px; padding: 4px 14px 12px; }
+.b { min-width: 84px; height: 28px; font-family: var(--px); font-size: 14px; padding: 0 12px; color: #000; }
+.s-xp .b { background: linear-gradient(180deg, #FFFFFF, #ECEBE6 85%, #D6D0C5); border: 1px solid #003C74; border-radius: 3px; }
+.s-xp .b.def { box-shadow: inset 0 0 0 2px #7DA2CE; }
+.s-xp .b:active { background: #E3E2DA; }
+.s-98 .b { background: #C0C0C0; border: 2px solid; border-color: #fff #000 #000 #fff; box-shadow: inset -1px -1px 0 #808080; }
+.s-98 .b.def { outline: 1px solid #000; outline-offset: 0; }
+.s-98 .b.def::after { content: ""; }
+.s-98 .b:active { border-color: #000 #fff #fff #000; box-shadow: inset 1px 1px 0 #808080; }
+.b:focus-visible { outline: 1px dotted #000; outline-offset: -5px; }
+
+/* 进度条（一格一格） */
+.prog { margin: 8px 14px 12px; height: 18px; padding: 2px; display: flex; gap: 2px; background: #fff; border: 1px solid; border-color: #808080 #fff #fff #808080; }
+.prog i { width: 9px; background: #0A246A; }
+.s-xp .prog i { background: linear-gradient(180deg, #8FE38F, #2DB52D 60%, #1E9A1E); }
+
+/* 任务栏 */
+.taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: 30px; display: flex; align-items: center; gap: 4px; z-index: 30; }
+.s-xp .taskbar { background: linear-gradient(180deg, #3D8DF5, #245EDB 10%, #1F4FC2 90%, #183E99); }
+.s-98 .taskbar { background: #C0C0C0; border-top: 2px solid #fff; padding: 2px; }
+.start { height: 30px; padding: 0 16px 0 10px; display: flex; align-items: center; gap: 5px; font: italic bold 15px Arial, var(--px); border: 0; }
+.s-xp .start { background: linear-gradient(180deg, #5EB95E, #3C9A3C 50%, #2E7F2E); color: #fff; border-radius: 0 10px 10px 0; text-shadow: 1px 1px 0 #1C4F1C; }
+.s-98 .start { height: 24px; font-style: normal; font-size: 12px; background: #C0C0C0; color: #000; border: 2px solid; border-color: #fff #000 #000 #fff; padding: 0 8px; }
+.tasks { flex: 1; display: flex; gap: 3px; overflow: hidden; }
+.task { height: 24px; max-width: 150px; padding: 0 8px; font-family: var(--px); font-size: 12px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s-xp .task { background: #3C81F3; color: #fff; border: 1px solid #1D4CB0; border-radius: 3px; }
+.s-xp .task.on { background: #1E52B7; box-shadow: inset 1px 1px 2px rgba(0,0,0,.4); }
+.s-98 .task { background: #C0C0C0; border: 2px solid; border-color: #fff #000 #000 #fff; }
+.s-98 .task.on { border-color: #000 #fff #fff #000; background: repeating-conic-gradient(#C0C0C0 0 25%, #fff 0 50%) 0 0/2px 2px; font-weight: bold; }
+.tray { height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 10px; font-family: var(--px); font-size: 12px; border: 0; }
+.s-xp .tray { background: linear-gradient(180deg, #1C9BF0, #0F7FD8); color: #fff; border-left: 1px solid #0B4A9C; }
+.s-98 .tray { height: 24px; background: #C0C0C0; border: 1px solid; border-color: #808080 #fff #fff #808080; }
+.tray .cd { font-weight: bold; }
+.s-xp .tray .cd { color: #FFE58A; } .s-98 .tray .cd { color: #A00000; }
+
+/* 日期和时间属性窗口：表盘 + 日历 + 倒计时 */
+.dt { display: grid; grid-template-columns: 170px 150px; gap: 12px; padding: 12px 14px 4px; }
+.fs { border: 1px solid #A0A0A0; padding: 10px 8px 8px; position: relative; }
+.fs > span { position: absolute; top: -8px; left: 8px; padding: 0 3px; background: inherit; }
+.s-xp .fs > span { background: #ECE9D8; } .s-98 .fs > span { background: #C0C0C0; }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; line-height: 17px; background: #fff; border: 1px solid #808080; margin-top: 4px; }
+.cal b { font-weight: normal; color: #fff; background: #0A246A; }
+.cal .h { background: #D4D0C8; }
+.cal .dim { color: #A0A0A0; }
+.cal .today { background: #0A246A; color: #fff; }
+.cal .eoy { color: #C00; font-weight: bold; }
+.clockface { display: block; margin: 0 auto; }
+.cdline { padding: 8px 14px 2px; font-size: 14px; }
+.cdline b { color: #C00; font-size: 20px; }
+</style>
+</head>
+<body>
+<div class="ctl">
+  <div class="seg" id="skin"><button class="on" data-s="xp">2008 家用机 / 网吧（蓝色窗口）</button><button data-s="98">学校微机课（灰色窗口）</button></div>
+  <button class="plain" id="reboot">⏻ 重新开机看开场</button>
+  <div class="seg" id="scan"><button class="on" data-scan="1">扫描线 淡</button><button data-scan="0">扫描线 关</button></div>
+  <small>桌面图标双击打开 · 右下角时间可点 · 窗口可拖</small>
+</div>
+
+<div class="monitor">
+  <div class="bezel"><div class="screen crt" id="screen">
+    <div class="vp" id="vp">
+      <div class="desk s-xp" id="desk">
+        <div class="wall"></div>
+        <button class="icon" style="left:14px;top:14px" data-open="w-card"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M1 3h5l1 2h8v9H1z" fill="#F4D26B" stroke="#000"/><rect x="2" y="6" width="12" height="7" fill="#FBE59A"/><path d="M7 8h1v1h1V8h1v2H9v1H8v-1H7z" fill="#D6455B"/></svg><span>我的存档</span></button>
+        <button class="icon" style="left:14px;top:94px" data-open="w-vision"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="1" y="4" width="14" height="10" fill="#D8D8D8" stroke="#000"/><rect x="5" y="2" width="6" height="2" fill="#D8D8D8" stroke="#000"/><rect x="5" y="6" width="6" height="6" fill="#5B7FB8" stroke="#000"/><rect x="7" y="8" width="2" height="2" fill="#fff"/></svg><span>摄像头</span></button>
+        <button class="icon" style="left:14px;top:174px" data-open="w-photo"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="1" y="2" width="14" height="12" fill="#fff" stroke="#000"/><path d="M2 12l4-5 3 3 2-2 3 4z" fill="#5E9A4A"/><rect x="10" y="4" width="2" height="2" fill="#F4D26B"/></svg><span>今年照片</span></button>
+        <button class="icon" style="left:14px;top:254px" data-open="w-dt"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="2" y="2" width="12" height="12" fill="#fff" stroke="#000"/><rect x="7" y="4" width="1" height="4" fill="#000"/><rect x="8" y="7" width="3" height="1" fill="#C00"/></svg><span>倒计时</span></button>
+
+        <!-- 开场三连 -->
+        <div class="win" id="w1" style="left:170px;top:80px;width:380px">
+          <div class="tb"><svg class="ti" viewBox="0 0 11 10" shape-rendering="crispEdges"><path d="M2 0h2v1h1v1h1V1h1V0h2v1h1v3H9v1H8v1H7v1H6v1H5V7H4V6H3V5H2V4H1V1h1V0z" fill="#F08DA0" stroke="#000" stroke-width=".6"/></svg><span class="t">提示</span><button class="x" data-close>×</button></div>
+          <div class="body"><span class="ico"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M5 1h6v1h2v2h1v2h1v4h-1v2h-1v2h-2v1H5v-1H3v-2H2v-2H1V6h1V4h1V2h2z" fill="#fff" stroke="#000"/><rect x="7" y="4" width="2" height="2" fill="#1F4FC2"/><rect x="7" y="7" width="2" height="5" fill="#1F4FC2"/></svg></span>
+            <div><p>你好呀，30 岁的我。</p></div></div>
+          <div class="btns"><button class="b def" data-next="w2">你好呀</button></div>
+        </div>
+        <div class="win" id="w2" style="left:196px;top:176px;width:440px">
+          <div class="tb"><svg class="ti" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#fff" stroke="#000"/></svg><span class="t">Question.exe</span><button class="x" data-close>×</button></div>
+          <div class="body"><span class="ico"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M5 1h6v1h2v2h1v2h1v4h-1v2h-1v2h-2v1H5v-1H3v-2H2v-2H1V6h1V4h1V2h2z" fill="#fff" stroke="#000"/><path d="M6 4h4v1h1v2h-1v1H9v2H7V8h1V7h1V5H7v1H5V5h1z" fill="#1F4FC2"/><rect x="7" y="11" width="2" height="2" fill="#1F4FC2"/></svg></span>
+            <div><p>12 岁以为 30 岁什么都有了——<br/>现在的你，快乐吗？</p></div></div>
+          <div class="btns"><button class="b def" data-answer="开心">开心(<u>Y</u>)</button><button class="b" data-answer="不开心">不开心(<u>N</u>)</button></div>
+        </div>
+        <div class="win" id="w3" style="left:222px;top:300px;width:420px">
+          <div class="tb"><svg class="ti" viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M1 3h5l1 2h8v9H1z" fill="#F4D26B" stroke="#000"/></svg><span class="t">2026_人生存档</span><button class="x" data-close>×</button></div>
+          <div class="body"><span class="ico"><svg viewBox="0 0 11 10" shape-rendering="crispEdges"><path d="M2 0h2v1h1v1h1V1h1V0h2v1h1v3H9v1H8v1H7v1H6v1H5V7H4V6H3V5H2V4H1V1h1V0z" fill="#F08DA0" stroke="#000" stroke-width=".6"/></svg></span>
+            <div><p id="w3t">没关系，今晚不用假装开心。</p><p class="sub">我们把这一年慢慢聊完，聊完给它存个档。</p></div></div>
+          <div class="btns"><button class="b def" data-next="w-load">打开 2026 人生存档</button><button class="b" data-later>再等等</button></div>
+        </div>
+        <div class="win" id="w-load" style="left:230px;top:240px;width:360px">
+          <div class="tb"><span class="t">正在打开…</span></div>
+          <div class="body"><p>正在连接 MOSS-Live 1.1……</p></div>
+          <div class="prog" id="prog"></div>
+        </div>
+
+        <!-- 日期和时间属性：表盘 + 日历 + 倒计时 -->
+        <div class="win" id="w-dt" style="left:420px;top:150px">
+          <div class="tb"><svg class="ti" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="#fff" stroke="#000"/></svg><span class="t">日期和时间 属性</span><button class="x" data-close>×</button></div>
+          <div class="dt">
+            <div class="fs"><span>日期(D)</span><div>2026 年 12 月</div><div class="cal" id="cal"></div></div>
+            <div class="fs"><span>时间(T)</span><svg class="clockface" id="face" width="120" height="120" viewBox="0 0 120 120" shape-rendering="crispEdges"></svg><div id="dtTime" style="text-align:center;margin-top:4px;background:#fff;border:1px solid #808080">00:00:00</div></div>
+          </div>
+          <div class="cdline">距离 2027 年还有 <b id="dtDays">18</b> 天 <span id="dtPrecise"></span></div>
+          <div class="btns"><button class="b def" data-close>确定</button><button class="b" data-close>取消</button></div>
+        </div>
+
+        <div class="win" id="w-card" style="left:160px;top:120px;width:330px"><div class="tb"><span class="t">我的存档</span><button class="x" data-close>×</button></div><div class="body"><p>还没有存档卡。<br/>聊完后点「③ 收尾存档」就会生成。</p></div><div class="btns"><button class="b def" data-close>确定</button></div></div>
+        <div class="win" id="w-vision" style="left:180px;top:140px;width:360px"><div class="tb"><span class="t">摄像头</span><button class="x" data-close>×</button></div><div class="body"><p>给 MOSS 看看你的 2026？<br/><span style="font-size:12px">举一张今年的照片给镜头，它会看着画面主动聊。</span></p></div><div class="btns"><button class="b def" data-close>打开镜头</button><button class="b" data-close>取消</button></div></div>
+        <div class="win" id="w-photo" style="left:200px;top:160px;width:340px"><div class="tb"><span class="t">打开</span><button class="x" data-close>×</button></div><div class="body"><p>选一张 2026 年的照片<br/><span style="font-size:12px">（真实页面里这里会弹出系统选图）</span></p></div><div class="btns"><button class="b def" data-close>打开(O)</button><button class="b" data-close>取消</button></div></div>
+
+        <div class="taskbar">
+          <button class="start">▣ 2026</button>
+          <div class="tasks" id="tasks"></div>
+          <button class="tray" data-open="w-dt" title="双击打开日期和时间"><span>🔈</span><span class="cd">还剩 <span id="trDays">18</span> 天</span><span id="trTime">00:00</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="boot"><i></i></div>
+  </div></div>
+  <button class="btn-power" id="power" title="电源"></button><span class="led" id="led"></span>
+</div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const desk = $('#desk'), screen = $('#screen');
+const TITLES = { w1: '提示', w2: 'Question.exe', w3: '2026_人生存档', 'w-load': '正在打开…', 'w-dt': '日期和时间 属性', 'w-card': '我的存档', 'w-vision': '摄像头', 'w-photo': '打开' };
+let z = 10;
+
+/* ---------- 提示音：合成的“叮”，不用任何系统原声 ---------- */
+let ac;
+function ding(f = 880, d = .18) {
+  try { ac = ac || new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = f;
+    g.gain.setValueAtTime(.04, ac.currentTime); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + d);
+    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } catch {}
+}
+function thunk() { ding(220, .05); }
+
+/* ---------- 窗口：直接出现、置顶、任务栏按钮 ---------- */
+function open(id, sound = true) {
+  const w = document.getElementById(id); if (!w) return;
+  w.classList.add('open'); focusWin(w);
+  if (sound) ding(id === 'w2' ? 660 : 880);
+  renderTasks();
+}
+function close(w) { w.classList.remove('open'); renderTasks(); const top = $$('.win.open').sort((a, b) => b.style.zIndex - a.style.zIndex)[0]; if (top) focusWin(top); }
+function focusWin(w) { w.style.zIndex = ++z; $$('.win').forEach(x => x.classList.toggle('inactive', x !== w)); renderTasks(); }
+function renderTasks() {
+  const open = $$('.win.open'); const top = open.sort((a, b) => b.style.zIndex - a.style.zIndex)[0];
+  $('#tasks').innerHTML = $$('.win.open').map(w => `<button class="task ${w === top ? 'on' : ''}" data-task="${w.id}">${TITLES[w.id] || ''}</button>`).join('');
+}
+
+/* ---------- 开场流程 ---------- */
+let timers = [];
+function hook() {
+  timers.forEach(clearTimeout); timers = [];
+  $$('.win').forEach(w => w.classList.remove('open')); renderTasks();
+  screen.classList.remove('off', 'booting'); void screen.offsetWidth; screen.classList.add('booting');
+  $('#led').classList.remove('off');
+  ding(110, .3);
+  timers.push(setTimeout(() => screen.classList.remove('booting'), 1100));
+  timers.push(setTimeout(() => open('w1'), 1900));
+  timers.push(setTimeout(() => open('w2'), 3000));
+}
+function answer(a) {
+  $('#w3t').textContent = a === '开心' ? '真好。那今晚聊聊，是什么让你开心的？' : '没关系，今晚不用假装开心。';
+  open('w3');
+}
+function loadArchive() {
+  open('w-load', false);
+  document.body.style.cursor = 'var(--cur-wait)'; desk.style.cursor = 'var(--cur-wait)';
+  const p = $('#prog'); p.innerHTML = ''; let n = 0;
+  const t = setInterval(() => { p.insertAdjacentHTML('beforeend', '<i></i>'); if (++n >= 26) { clearInterval(t); setTimeout(() => {
+    close($('#w-load')); document.body.style.cursor = ''; desk.style.cursor = ''; ding(1046, .12); setTimeout(() => ding(1318, .2), 120);
+  }, 300); } }, 90);
+}
+
+/* ---------- 交互 ---------- */
+let lastIcon = 0;
+document.addEventListener('click', e => {
+  const t = e.target;
+  const icon = t.closest('.icon');
+  $$('.icon').forEach(i => i.classList.toggle('sel', i === icon));
+  if (icon) { const now = Date.now(); if (now - lastIcon < 400 && icon.dataset.last === '1') { open(icon.dataset.open); icon.dataset.last = ''; } else { icon.dataset.last = '1'; } lastIcon = now; thunk(); return; }
+  const tray = t.closest('.tray'); if (tray) { open('w-dt'); return; }
+  const task = t.closest('[data-task]'); if (task) { focusWin(document.getElementById(task.dataset.task)); thunk(); return; }
+  const w = t.closest('.win'); if (w) focusWin(w);
+  if (t.closest('[data-close]')) { thunk(); close(w); return; }
+  const nx = t.closest('[data-next]'); if (nx) { thunk(); close(w); if (nx.dataset.next === 'w-load') { close($('#w1')); close($('#w2')); loadArchive(); } else open(nx.dataset.next); return; }
+  const an = t.closest('[data-answer]'); if (an) { thunk(); answer(an.dataset.answer); return; }
+  if (t.closest('[data-later]')) { ding(330, .25); w.querySelector('.sub').textContent = '别躲啦，2026 只剩 18 天了，打开看一眼嘛～'; const l = w.style.left; let k = 0; const s = setInterval(() => { w.style.left = (parseInt(l) + (k % 2 ? -6 : 6)) + 'px'; if (++k > 5) { clearInterval(s); w.style.left = l; } }, 50); }
+});
+window.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if ($('#w2').classList.contains('open') && (k === 'y' || k === 'n')) answer(k === 'y' ? '开心' : '不开心');
+});
+/* 拖窗口（逐像素跟手，没有惯性） */
+let drag = null;
+document.addEventListener('pointerdown', e => {
+  const tb = e.target.closest('.tb'); if (!tb || e.target.closest('button')) return;
+  const w = tb.parentElement; focusWin(w);
+  const k = vpScale(); drag = { w, sx: e.clientX, sy: e.clientY, l: w.offsetLeft, t: w.offsetTop, k };
+});
+document.addEventListener('pointermove', e => { if (!drag) return; drag.w.style.left = Math.round(drag.l + (e.clientX - drag.sx) / drag.k) + 'px'; drag.w.style.top = Math.round(drag.t + (e.clientY - drag.sy) / drag.k) + 'px'; });
+document.addEventListener('pointerup', () => drag = null);
+
+/* 皮肤 / 重新开机 / 电源 */
+$$('#skin button').forEach(b => b.onclick = () => { desk.className = 'desk s-' + b.dataset.s; $$('#skin button').forEach(x => x.classList.toggle('on', x === b)); });
+$('#reboot').onclick = hook;
+$$('#scan button').forEach(b => b.onclick = () => { screen.classList.toggle('noscan', b.dataset.scan === '0'); $$('#scan button').forEach(x => x.classList.toggle('on', x === b)); });
+$('#power').onclick = () => { const off = !screen.classList.contains('off'); screen.classList.toggle('off', off); $('#led').classList.toggle('off', off); if (!off) hook(); };
+
+/* ---------- 时钟：任务栏时间 + 表盘一秒一跳 + 日历 + 倒计时 ---------- */
+const SHOOT = { y: 2026, m: 11, d: 14 };
+const p2 = n => String(n).padStart(2, '0');
+function buildCal() {
+  let h = '日一二三四五六'.split('').map(c => `<span class="h">${c}</span>`).join('');
+  const first = new Date(SHOOT.y, SHOOT.m, 1).getDay(), dim = new Date(SHOOT.y, SHOOT.m + 1, 0).getDate();
+  for (let i = 0; i < first; i++) h += `<span class="dim">${30 - first + 1 + i}</span>`;
+  for (let d = 1; d <= dim; d++) h += `<span class="${d === SHOOT.d ? 'today' : d === 31 ? 'eoy' : ''}">${d}</span>`;
+  $('#cal').innerHTML = h;
+}
+function drawFace(t) {
+  let s = '<circle cx="60" cy="60" r="56" fill="#fff" stroke="#000" stroke-width="2"/>';
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; s += `<rect x="${58 + Math.sin(a) * 46}" y="${58 - Math.cos(a) * 46}" width="4" height="4" fill="${i % 3 ? '#000' : '#1F4FC2'}"/>`; }
+  const hand = (deg, len, w, c) => { const a = deg * Math.PI / 180; return `<line x1="60" y1="60" x2="${60 + Math.sin(a) * len}" y2="${60 - Math.cos(a) * len}" stroke="${c}" stroke-width="${w}"/>`; };
+  s += hand((t.getHours() % 12) * 30 + t.getMinutes() / 2, 28, 4, '#000');
+  s += hand(t.getMinutes() * 6, 40, 3, '#000');
+  s += hand(t.getSeconds() * 6, 46, 1.5, '#C00');
+  s += '<rect x="57" y="57" width="6" height="6" fill="#000"/>';
+  $('#face').innerHTML = s;
+}
+function tick() {
+  const now = new Date();
+  const t = new Date(SHOOT.y, SHOOT.m, SHOOT.d, now.getHours(), now.getMinutes(), now.getSeconds());
+  const ms = new Date(SHOOT.y + 1, 0, 1) - t, sec = Math.floor(ms / 1000);
+  $('#trTime').textContent = `${p2(t.getHours())}:${p2(t.getMinutes())}`;
+  $('#trDays').textContent = Math.ceil(ms / 864e5);
+  $('#dtDays').textContent = Math.ceil(ms / 864e5);
+  $('#dtTime').textContent = `${p2(t.getHours())}:${p2(t.getMinutes())}:${p2(t.getSeconds())}`;
+  $('#dtPrecise').textContent = `（${Math.floor(sec / 86400)} 天 ${p2(Math.floor(sec % 86400 / 3600))}:${p2(Math.floor(sec % 3600 / 60))}:${p2(sec % 60)}）`;
+  drawFace(t);
+}
+
+/* ---------- 800×600 按显示器大小等比放大（字会跟着放大，保留点阵感） ---------- */
+function vpScale() { return screen.clientWidth / 800; }
+function fit() { $('#vp').style.transform = `scale(${vpScale()})`; }
+window.addEventListener('resize', fit);
+buildCal(); tick(); setInterval(tick, 1000); fit(); hook();
+</script>
+</body>
+</html>

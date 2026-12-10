@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>存档卡 · 像素 × 中式复古</title>
+<style>
+/* 像素感：一切按 4px 网格走；照片用 Bayer 抖动压进同一套限色；边框是硬边像素线，没有圆角、没有柔和阴影 */
+:root {
+  --px: 'Fusion Pixel 12px Proportional SC', 'Zpix', 'SimSun', 'NSimSun', 'Songti SC', 'STSong', serif;
+  --kai: 'Kaiti SC', 'STKaiti', 'KaiTi', 'Songti SC', serif;
+}
+body[data-pal="xuan"]  { --bg: #E8DCC0; --bg2: #D8C8A0; --ink: #1E1A15; --fg: #1E1A15; --red: #B3312A; --blue: #2E4C6D; --green: #56724A; --yellow: #C99A3A; --muted: rgba(30,26,21,.55); }
+body[data-pal="dai"]   { --bg: #1C2D45; --bg2: #26405F; --ink: #0F1828; --fg: #ECE2CA; --red: #C9453A; --blue: #6F95BF; --green: #7E9C6A; --yellow: #D9AE52; --muted: rgba(236,226,202,.6); }
+body[data-pal="guohuo"]{ --bg: #EADFBE; --bg2: #D9C99C; --ink: #1C1B18; --fg: #1C1B18; --red: #B21F1A; --blue: #1F4D3A; --green: #3E6B4F; --yellow: #D2A63B; --muted: rgba(28,27,24,.55); }
+* { box-sizing: border-box; }
+body { margin: 0; background: #3A3632; color: #EEE6D6; font-family: 'PingFang SC', sans-serif; }
+.top { padding: 16px 24px 4px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.top h1 { font-size: 16px; margin: 0 8px 0 0; }
+.seg { display: inline-flex; border: 1.5px solid #EEE6D6; border-radius: 999px; overflow: hidden; }
+.seg button { background: none; border: 0; color: inherit; padding: 6px 14px; font: 13px 'PingFang SC', sans-serif; cursor: pointer; }
+.seg button.on { background: #EEE6D6; color: #3A3632; font-weight: 600; }
+.note { font-size: 12.5px; opacity: .7; padding: 4px 24px 0; line-height: 1.7; max-width: 1100px; }
+.row { display: flex; gap: 30px; padding: 16px 24px 40px; flex-wrap: wrap; }
+.col h2 { font-size: 14px; margin: 0 0 8px; font-weight: 600; }
+.frame { width: 450px; height: 600px; overflow: hidden; }
+.card { width: 720px; height: 960px; transform: scale(.625); transform-origin: 0 0; position: relative; overflow: hidden;
+  background: var(--bg); color: var(--fg); font-family: var(--px); -webkit-font-smoothing: none; image-rendering: pixelated;
+  border: 8px solid var(--ink);
+  clip-path: polygon(0 8px, 8px 8px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 8px), 0 calc(100% - 8px)); }
+/* 细密像素网点底纹 */
+.card::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .18;
+  background-image: linear-gradient(45deg, var(--bg2) 25%, transparent 25%, transparent 75%, var(--bg2) 75%), linear-gradient(45deg, var(--bg2) 25%, transparent 25%, transparent 75%, var(--bg2) 75%);
+  background-size: 4px 4px; background-position: 0 0, 2px 2px; }
+.card > * { position: relative; }
+
+/* 标题栏：像窗口标题栏，但用墨色 + 朱砂 */
+.bar { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 24px; background: var(--ink); color: #ECE2CA; font-size: 24px; letter-spacing: 2px; }
+.bar .no { margin-left: auto; font-size: 18px; color: var(--yellow); letter-spacing: 1px; }
+.bar .dot { width: 16px; height: 16px; background: var(--red); box-shadow: 4px 4px 0 var(--yellow); }
+
+.tag { display: inline-block; background: var(--red); color: #F2E8D2; font-size: 16px; line-height: 28px; padding: 0 10px; letter-spacing: 2px; }
+.tag.ink { background: var(--fg); color: var(--bg); }
+.dash { border: 0; height: 4px; margin: 0; background: repeating-linear-gradient(90deg, var(--fg) 0 8px, transparent 8px 16px); opacity: .5; }
+
+/* 抖动照片 */
+canvas.photo { display: block; image-rendering: pixelated; border: 6px solid var(--ink); background: var(--bg2); }
+
+/* 像素方印：丙午 存档 */
+.seal { width: 112px; height: 112px; background: var(--red); color: #F4EAD4; display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: 1fr 1fr; padding: 10px; gap: 2px 6px;
+  font: 40px/1 var(--kai); text-align: center; align-items: center;
+  clip-path: polygon(0 4px, 4px 4px, 4px 0, 100% 0, 100% 100%, 8px 100%, 8px calc(100% - 4px), 0 calc(100% - 4px)); box-shadow: inset 0 0 0 4px var(--red), inset 0 0 0 8px #F4EAD4; transform: rotate(-4deg); opacity: .94; }
+.seal span { display: block; }
+
+/* ===== A · 唱片背封 ===== */
+.A .hero { display: grid; grid-template-columns: 312px 1fr; gap: 32px; padding: 36px 40px 0; }
+.A .side { font-size: 16px; color: var(--red); letter-spacing: 3px; margin-bottom: 10px; }
+.A ol { margin: 0; padding: 0; list-style: none; }
+.A li { display: grid; grid-template-columns: 40px 1fr; font-size: 20px; line-height: 28px; padding: 10px 0; background: repeating-linear-gradient(90deg, var(--muted) 0 4px, transparent 4px 8px) bottom/100% 2px no-repeat; }
+.A li span { color: var(--red); }
+.A .seal { position: absolute; left: 278px; top: 300px; }
+.A .quote { margin: 44px 40px 0; font-size: 34px; line-height: 52px; letter-spacing: 1px; }
+.A .quote i { font-style: normal; color: var(--red); }
+.A .src { margin: 12px 40px 0; font-size: 16px; color: var(--muted); }
+.A .notes { position: absolute; left: 40px; right: 40px; bottom: 36px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.A .notes p { margin: 10px 0 0; font-size: 16px; line-height: 26px; }
+.A .notes .hr { grid-column: 1 / -1; }
+
+/* ===== B · 档案标签 ===== */
+.B .ph { position: relative; margin: 34px 40px 0; }
+.B .corner { position: absolute; width: 36px; height: 36px; background: var(--ink); z-index: 2; }
+.B .corner.tl { left: -6px; top: -6px; clip-path: polygon(0 0, 100% 0, 0 100%); }
+.B .corner.tr { right: -6px; top: -6px; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.B .corner.bl { left: -6px; bottom: -6px; clip-path: polygon(0 0, 0 100%, 100% 100%); }
+.B .corner.br { right: -6px; bottom: -6px; clip-path: polygon(100% 0, 0 100%, 100% 100%); }
+.B .seal { position: absolute; right: 52px; top: 360px; }
+.B .title { display: flex; align-items: flex-end; gap: 18px; margin: 26px 40px 0; }
+.B .title h1 { margin: 0; font-size: 92px; line-height: 80px; letter-spacing: -2px; }
+.B .title .y { font-size: 18px; line-height: 26px; color: var(--muted); padding-bottom: 4px; }
+.B .kw { margin: 16px 40px 0; display: flex; gap: 10px; }
+.B dl { margin: 22px 40px 0; display: grid; grid-template-columns: 108px 1fr; row-gap: 14px; align-items: start; }
+.B dt { margin-top: 2px; }
+.B dd { margin: 0; font-size: 18px; line-height: 28px; }
+.B dd b { color: var(--red); font-weight: normal; }
+.B .foot { position: absolute; left: 40px; right: 40px; bottom: 30px; display: flex; justify-content: space-between; font-size: 16px; color: var(--muted); }
+
+/* 像素进度条落款 */
+.done { display: flex; align-items: center; gap: 10px; font-size: 16px; }
+.done .bar8 { display: flex; gap: 3px; } .done .bar8 i { width: 10px; height: 16px; background: var(--green); }
+</style>
+</head>
+<body data-pal="xuan">
+<div class="top">
+  <h1>存档卡 · 像素 × 中式复古（样稿）</h1>
+  <div class="seg" id="pal">
+    <button class="on" data-p="xuan">宣纸 · 朱砂</button>
+    <button data-p="dai">黛蓝 · 夜</button>
+    <button data-p="guohuo">国货 · 红绿</button>
+  </div>
+</div>
+<p class="note">整张卡只用 6 种颜色（底、墨、朱砂、黛蓝、竹青、藤黄），照片也用老显示器的“抖动网点”压进这 6 种颜色，所以和卡片、和 2008 电脑界面是一体的。没有圆角、没有柔和阴影，边框和分隔线都是一格一格的像素线。印章换成方印「丙午 存档」（2026 是丙午年）。文字目前用系统宋体，正式版建议换成开源像素中文字体，字会更像当年屏幕上的点阵字。</p>
+
+<div class="row">
+  <div class="col"><h2>A · 唱片背封</h2><div class="frame"><div class="card A">
+    <div class="bar"><span class="dot"></span>2026 人生存档<span class="no">No.1214</span></div>
+    <div class="hero">
+      <canvas class="photo" data-w="300" data-h="300"></canvas>
+      <div><div class="side">SIDE A · 今年的五个瞬间</div>
+        <ol><li><span>01</span>腿伤手术，裸辞</li><li><span>02</span>本想去做营养师</li><li><span>03</span>阴差阳错，成了 AI 博主</li><li><span>04</span>下半年，拿回了时间</li><li><span>05</span>海边那张照片</li></ol>
+      </div>
+    </div>
+    <div class="seal"><span>存</span><span>档</span><span>丙</span><span>午</span></div>
+    <p class="quote"><i>「</i>只有在回头看时，<br/>才会明白点点滴滴之间的联系。<i>」</i></p>
+    <p class="src">—— 乔布斯《连点成线》· 专治：必须先想清楚才敢停下</p>
+    <div class="notes">
+      <hr class="dash hr" />
+      <div><span class="tag">选择惯性</span><p>总在被迫停下时才肯转弯，想慢下来，却习惯用“更快”证明自己。</p></div>
+      <div><span class="tag">同频的人</span><p>村上春树，29 岁前开爵士酒吧，后来用作息把时间夺了回来。</p></div>
+      <div><span class="tag ink">致 2027</span><p>慢一点没关系，每一步都算数。</p><div class="done" style="margin-top:12px"><span class="bar8"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>已存档</div></div>
+    </div>
+  </div></div></div>
+
+  <div class="col"><h2>B · 档案标签</h2><div class="frame"><div class="card B">
+    <div class="bar"><span class="dot"></span>2026 人生存档<span class="no">No.1214</span></div>
+    <div class="ph"><canvas class="photo" data-w="628" data-h="330"></canvas><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i></div>
+    <div class="seal"><span>存</span><span>档</span><span>丙</span><span>午</span></div>
+    <div class="title"><h1>2026</h1><div class="y">丙午年<br/>30 岁的我</div></div>
+    <div class="kw"><span class="tag">意外破局</span><span class="tag ink">夺回时间</span><span class="tag" style="background:var(--blue)">向内生长</span></div>
+    <dl>
+      <dt><span class="tag ink">选择惯性</span></dt><dd>总在被迫停下时才肯转弯；想慢下来，却习惯用“更快”证明自己。</dd>
+      <dt><span class="tag ink">同频的人</span></dt><dd><b>村上春树</b>，29 岁前开爵士酒吧，后来用固定作息把时间夺了回来。</dd>
+      <dt><span class="tag">一句解药</span></dt><dd>「只有在回头看时，才会明白点点滴滴之间的联系。」——《连点成线》</dd>
+    </dl>
+    <div class="foot"><span>致 2027：慢一点没关系，每一步都算数。</span><span class="done"><span class="bar8"><i></i><i></i><i></i><i></i><i></i></span>已存档</span></div>
+  </div></div></div>
+</div>
+
+<script>
+// Bayer 4×4 有序抖动：把照片压进当前配色的 6~7 种颜色，像素块 = 3px
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const img = new Image();
+img.src = '/assets/cover-default.jpg';
+function hex(h) { h = h.trim().replace('#', ''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }
+function palette() {
+  const cs = getComputedStyle(document.body);
+  return ['--ink', '--red', '--blue', '--green', '--yellow', '--bg', '--bg2'].map(v => hex(cs.getPropertyValue(v)));
+}
+function draw() {
+  const pal = palette(), PX = 3;
+  document.querySelectorAll('canvas.photo').forEach(cv => {
+    const W = +cv.dataset.w, H = +cv.dataset.h, w = Math.floor(W / PX), h = Math.floor(H / PX);
+    const t = document.createElement('canvas'); t.width = w; t.height = h;
+    const x = t.getContext('2d');
+    // cover 裁切
+    const k = Math.max(w / img.naturalWidth, h / img.naturalHeight), dw = img.naturalWidth * k, dh = img.naturalHeight * k;
+    x.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    const d = x.getImageData(0, 0, w, h), p = d.data;
+    for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
+      const i = (yy * w + xx) * 4, th = (BAYER[(yy % 4) * 4 + (xx % 4)] / 16 - 0.5) * 64;
+      const r = p[i] + th, g = p[i + 1] + th, b = p[i + 2] + th;
+      let best = 0, bd = 1e9;
+      pal.forEach((c, j) => { const dd = (r - c[0]) ** 2 * 0.3 + (g - c[1]) ** 2 * 0.59 + (b - c[2]) ** 2 * 0.11; if (dd < bd) { bd = dd; best = j; } });
+      p[i] = pal[best][0]; p[i + 1] = pal[best][1]; p[i + 2] = pal[best][2];
+    }
+    x.putImageData(d, 0, 0);
+    cv.width = W; cv.height = H; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    const o = cv.getContext('2d'); o.imageSmoothingEnabled = false; o.drawImage(t, 0, 0, w * PX, h * PX);
+  });
+}
+img.onload = draw;
+document.querySelectorAll('#pal button').forEach(b => b.onclick = () => {
+  document.body.dataset.pal = b.dataset.p;
+  document.querySelectorAll('#pal button').forEach(x => x.classList.toggle('on', x === b));
+  draw();
+});
+</script>
+</body>
+</html>

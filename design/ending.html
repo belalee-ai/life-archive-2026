@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>收尾存档动效样稿 · 把 2026 刻成一张光盘</title>
+<link rel="stylesheet" href="/style.css" />
+<style>
+/* 样稿专用：顶部控制条 + 刻录 / 出仓 / 内页 / 盖章 的动效 */
+body { background: #111; }
+.ctl { position: fixed; top: 0; left: 0; right: 0; height: 44px; z-index: 3000; display: flex; align-items: center; gap: 10px; padding: 0 14px; background: #262321; color: #F6F1E6; font: 13px 'PingFang SC', sans-serif; }
+.ctl button { background: none; color: inherit; border: 1.5px solid #F6F1E6; border-radius: 999px; padding: 5px 12px; font: inherit; }
+.ctl .beat { margin-left: 8px; opacity: .85; }
+.ctl .beat b { color: #FFE58A; }
+.screen { top: 44px; }
+
+/* ---------- 刻录窗口 ---------- */
+#w-burn { width: 600px; }
+.burn { display: grid; grid-template-columns: 210px 1fr; gap: 16px; padding: 16px 16px 6px; }
+.drive { position: relative; width: 210px; height: 210px; }
+.dtray { position: absolute; left: -6px; right: -6px; top: 92px; height: 34px; background: linear-gradient(180deg, #3A3A3A, #1B1B1B); border: 1px solid #000; border-radius: 3px; }
+.dtray::after { content: "DVD±RW"; position: absolute; right: 8px; top: 9px; color: #9A9A9A; font: bold 11px Arial; letter-spacing: 1px; }
+.dtray i { position: absolute; left: 10px; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #3BD16F; box-shadow: 0 0 6px #3BD16F; }
+.burning .dtray i { animation: blink .25s steps(2) infinite; background: #F6A23A; box-shadow: 0 0 6px #F6A23A; }
+.disc { position: absolute; left: 5px; top: 5px; width: 200px; height: 200px; border-radius: 50%; z-index: 2;
+  background:
+    radial-gradient(circle, #fff 0 9%, #CFCFCF 9% 10%, transparent 10% 17%, rgba(255,255,255,.65) 17% 18%, transparent 18%),
+    conic-gradient(from 10deg, #E8F1FF, #FFD7F0, #FFF4C2, #CFFFE5, #C9E6FF, #E7D3FF, #FFD7E6, #E8F1FF);
+  box-shadow: inset 0 0 0 1px #999, 0 4px 10px rgba(0,0,0,.35); }
+.disc::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: repeating-radial-gradient(circle, rgba(0,0,0,.04) 0 1px, transparent 1px 3px); }
+.disc::after { content: "2026"; position: absolute; left: 0; right: 0; top: 30%; text-align: center; font: bold 15px 'SimSun', serif; color: #234FA6; letter-spacing: 3px; }
+.burning .disc { animation: spin .5s linear infinite; }
+.slowing .disc { animation: spin 1.6s cubic-bezier(.2,.6,.4,1) 1; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.ejected .disc { transform: translateY(150px) scale(.92); transition: transform .5s steps(6); }
+.ejected .dtray { transform: translateY(46px); transition: transform .35s steps(5); }
+
+.tracks { margin: 0; padding: 0; list-style: none; font-size: 14px; background: #fff; border: 1px solid #7F9DB9; height: 210px; overflow: hidden; }
+.tracks li { display: grid; grid-template-columns: 30px 1fr 44px; padding: 5px 8px; border-bottom: 1px dotted #D0D0BF; visibility: hidden; }
+.tracks li.on { visibility: visible; }
+.tracks li.now { background: #316AC5; color: #fff; }
+.tracks li span:last-child { text-align: right; color: #777; }
+.tracks li.now span:last-child { color: #DCE8FA; }
+.burn-info { display: flex; justify-content: space-between; padding: 8px 16px 0; font-size: 13px; color: #333; }
+#w-burn .prog { margin: 6px 16px 14px; }
+.buffer { display: flex; align-items: center; gap: 8px; padding: 0 16px; font-size: 12.5px; color: #555; }
+.buffer b { flex: 1; height: 10px; border: 1px solid #7F9DB9; background: #fff; position: relative; }
+.buffer b i { position: absolute; left: 1px; top: 1px; bottom: 1px; width: 92%; background: #3E7BD6; }
+.burning .buffer b i { animation: buf .6s steps(3) infinite; }
+@keyframes buf { 50% { width: 78%; } }
+
+/* ---------- 内页（存档卡）出场 ---------- */
+#w-booklet { background: transparent; border: 0; box-shadow: none; }
+#w-booklet.open { display: block; }
+.stagecard { position: relative; }
+.stagecard .card-scale { position: relative; }
+.rise { animation: rise .9s steps(9) both; }
+@keyframes rise { from { transform: translateY(180px); clip-path: inset(0 0 100% 0); } to { transform: none; clip-path: inset(0 0 0 0); } }
+.acard .ac-mod, .acard .ac-keys span, .acard .ac-photo { transition: none; }
+.acard.reveal .ac-mod { visibility: hidden; }
+.acard.reveal .ac-mod.in { visibility: visible; }
+.acard .ac-mod.lit { box-shadow: 0 0 0 4px #FFE58A, 0 0 0 6px #262321; }
+.acard .ac-keys span { visibility: hidden; }
+.acard .ac-keys span.in { visibility: visible; animation: pop .25s steps(3); }
+@keyframes pop { from { transform: scale(1.4); } to { transform: none; } }
+.acard .ac-stamp { visibility: hidden; }
+.acard .ac-stamp.in { visibility: visible; animation: slam .32s steps(4) both; }
+@keyframes slam { 0% { transform: rotate(12deg) scale(2.6); opacity: 0; } 70% { transform: rotate(12deg) scale(.92); opacity: 1; } 100% { transform: rotate(12deg) scale(1); } }
+.shake { animation: shake .24s steps(4); }
+@keyframes shake { 25% { transform: translate(-5px, 3px); } 50% { transform: translate(4px, -3px); } 75% { transform: translate(-3px, -2px); } }
+
+/* 卡片新增：光盘从照片后面探出来 + 条形码 + 曲目 */
+.ac-photo { z-index: 2; }
+.ac-cd { position: absolute; left: 196px; top: 28px; width: 160px; height: 160px; border-radius: 50%; z-index: 1;
+  background: radial-gradient(circle, #F7F2E7 0 9%, #B9B9B9 9% 10%, transparent 10% 17%, rgba(255,255,255,.7) 17% 18%, transparent 18%), conic-gradient(from 30deg, #E8F1FF, #FFD7F0, #FFF4C2, #CFFFE5, #C9E6FF, #E7D3FF, #E8F1FF);
+  border: 2.5px solid #262321; }
+.ac-hero { position: relative; }
+.ac-barcode { height: 26px; width: 120px; background: repeating-linear-gradient(90deg, #262321 0 2px, transparent 2px 3px, #262321 3px 4px, transparent 4px 7px, #262321 7px 10px, transparent 10px 11px); }
+.ac-foot .ac-meta { display: flex; align-items: center; gap: 10px; }
+.ac-side { font: 700 12px 'SF Mono', Menlo, monospace; letter-spacing: 1px; margin-top: 2px; opacity: .7; }
+
+/* 字幕条：MOSS 一边说，卡片一边亮 */
+.caption { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); z-index: 760; width: min(860px, 92%); padding: 10px 16px; background: #FFFFE1; border: 1px solid #000; border-radius: 8px; box-shadow: 2px 2px 0 rgba(0,0,0,.3); font: 17px/1.6 'SimSun', 'Songti SC', serif; display: none; }
+.caption.on { display: block; }
+.caption b { color: #0B3AA8; font-weight: normal; }
+.caption .cur { display: inline-block; width: 8px; height: 16px; background: #000; vertical-align: -2px; animation: blink .8s steps(2) infinite; }
+
+.endbtns { display: none; position: absolute; z-index: 761; gap: 8px; }
+.endbtns.on { display: flex; }
+</style>
+</head>
+<body>
+<div class="ctl">
+  <b>收尾存档 · 动效样稿</b>
+  <button id="play">▶ 播放整段</button>
+  <button id="replay">↺ 重播</button>
+  <span class="beat" id="beat">点「播放整段」，或在桌面上直接点「存档」</span>
+  <span style="margin-left:auto;opacity:.6">样稿用博主预置内容；正式版里曲目和卡片文字都来自你和 MOSS 的对话</span>
+</div>
+
+<div class="screen crt" id="screen">
+  <div class="vp" id="vp">
+    <div class="desk" id="desk">
+      <div class="wall"></div>
+
+      <!-- 1. 确认 -->
+      <section class="win dlg" id="w-archive" style="width:440px">
+        <div class="tb"><i class="ti disk"></i><span class="t">Archive.exe</span><button class="x">×</button></div>
+        <div class="body"><i class="ico disk"></i><div><p class="big">确定要给 2026 存档吗？</p><p class="sub">MOSS 会把今晚聊到的，刻进一张只属于你的光盘。</p></div></div>
+        <div class="btns"><button class="b">再聊会儿</button><button class="b def" id="go">存档</button></div>
+      </section>
+
+      <!-- 2. 刻录 -->
+      <section class="win" id="w-burn">
+        <div class="tb"><i class="ti disk"></i><span class="t">正在刻录：2026_人生存档</span></div>
+        <div class="burn">
+          <div class="drive" id="drive"><div class="dtray"><i></i></div><div class="disc"></div></div>
+          <ol class="tracks" id="tracks"></ol>
+        </div>
+        <div class="burn-info"><span id="status">正在写入……</span><span>写入速度 4x</span></div>
+        <div class="prog" id="prog"></div>
+        <div class="buffer" style="padding-bottom:14px">缓冲区 <b><i></i></b></div>
+      </section>
+
+      <!-- 3. 内页 -->
+      <section class="win" id="w-booklet">
+        <div class="stagecard"><div class="card-scale" id="cs">
+          <article class="acard reveal" id="card">
+            <svg class="ac-wave" viewBox="0 0 720 960" preserveAspectRatio="none"><path d="M-20 70 C 200 10, 420 170, 740 60 L 740 150 C 440 250, 200 110, -20 170 Z"/><path d="M-20 850 C 220 780, 460 930, 740 840 L 740 980 L -20 980 Z"/></svg>
+            <header class="ac-head">
+              <div><div class="ac-kicker">2026 LIFE ARCHIVE</div><h1 class="ac-title">2026 人生存档</h1></div>
+              <div class="ac-no"><div>NO.1214</div><div class="ac-who">30 岁的我</div></div>
+            </header>
+            <section class="ac-hero">
+              <div class="ac-cd"></div>
+              <div class="ac-photo"><div class="ac-photo-empty"><svg viewBox="0 0 240 180"><rect width="240" height="180" fill="#CFE5E2"/><circle cx="182" cy="44" r="18" fill="#F6E3A8" stroke="#262321" stroke-width="2"/><path d="M0 108 C 40 98, 80 118, 120 106 S 200 96, 240 108 V180 H0Z" fill="#8FC5C0" stroke="#262321" stroke-width="2"/><path d="M0 134 C 60 126, 120 146, 240 132 V180 H0Z" fill="#F3E3C3" stroke="#262321" stroke-width="2"/><rect x="84" y="120" width="56" height="34" rx="3" fill="#F6F1E6" stroke="#262321" stroke-width="2"/><path d="M76 156 H148" stroke="#262321" stroke-width="3" stroke-linecap="round"/></svg><span>今年的一张照片</span></div></div>
+              <div class="ac-stamp" id="stamp"><svg viewBox="0 0 120 120"><defs><path id="sa" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs><circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="60" cy="60" r="34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3"/><text font-size="11" letter-spacing="2" fill="currentColor" font-family="Menlo, monospace"><textPath href="#sa">· ARCHIVED · LIFE ARCHIVE · 2026 ·</textPath></text><text x="60" y="57" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" font-family="Menlo, monospace">2026.12</text><text x="60" y="74" text-anchor="middle" font-size="10" fill="currentColor" font-family="Menlo, monospace">ARCHIVED</text></svg></div>
+              <div class="ac-keys" id="keys"><span>意外破局</span><span>夺回时间</span><span>向内生长</span></div>
+            </section>
+            <section class="ac-mod" data-m="1"><div class="ac-mh"><b>①</b> 底层选择惯性</div><p class="ac-pattern">你总在身体或环境逼你停下时，才允许自己转弯：腿伤手术让你裸辞，原本想慢下来做营养师，却一头扎进了迭代飞快的 AI 赛道。你嘴上说想慢下来，选择上却习惯用“更快地证明自己”，来抵消停下来的不安。</p></section>
+            <section class="ac-mod" data-m="2"><div class="ac-mh"><b>②</b> 历史 / 文学里的同频破局人物</div><p class="ac-fig"><span class="ac-figname">村上春树</span>29 岁前一直在开爵士酒吧，从没打算当作家，一个看棒球的午后突然决定写小说。真正的破局不是换了赛道，而是从此用固定的作息，把时间牢牢夺回自己手里。</p></section>
+            <section class="ac-mod ac-rx" data-m="3"><div class="ac-mh"><b>③</b> 专治核心死结的书单解药</div><div class="ac-book">《连点成线》<span class="ac-author">乔布斯 · 2005 斯坦福毕业演讲</span></div><blockquote class="ac-quote">你无法预先把点点滴滴串连起来，只有在回头看时，才会明白它们之间的联系。</blockquote><div class="ac-cure">“必须先想清楚才敢停下”的焦虑——腿伤、裸辞、营养师、AI，回头看是同一条线。</div></section>
+            <footer class="ac-foot">
+              <div><span class="ac-to">TO 2027：慢一点没关系，每一步都算数。</span><div class="ac-side">SIDE A · 5 TRACKS · TOTAL 365 DAYS</div></div>
+              <span class="ac-meta"><span class="ac-barcode"></span>2026.12.14</span>
+            </footer>
+          </article>
+        </div></div>
+      </section>
+
+      <div class="caption" id="caption"></div>
+      <div class="endbtns" id="endbtns"><button class="b">再听一遍</button><button class="b def">保存图片(S)</button></div>
+
+      <div class="taskbar"><button class="start">▣ 2026</button><div class="tasks"></div><div class="tray"><span class="cd">还剩 18 天</span><span>23:42</span></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+/* 逻辑像素 + 等比放大（与正式页面一致） */
+const V = { W: 1024, H: 640, k: 1 };
+function fit() {
+  const vw = innerWidth, vh = innerHeight - 44;
+  V.H = 640; V.k = vh / 640; V.W = Math.max(900, Math.round(vw / V.k)); V.k = Math.min(V.k, vw / V.W);
+  $('#vp').style.width = V.W + 'px'; $('#vp').style.height = V.H + 'px'; $('#vp').style.transform = `scale(${V.k})`;
+  center('#w-archive'); center('#w-burn');
+  // 卡片：高度占满，按 3:4 缩放
+  const k = (V.H - 32 - 118) / 960, cs = $('#cs');
+  cs.style.width = 720 * k + 'px'; cs.style.height = 960 * k + 'px';
+  $('#card').style.transform = `scale(${k})`;
+  const bw = $('#w-booklet'); bw.style.left = Math.round((V.W - 720 * k) / 2) + 'px'; bw.style.top = '10px';
+  const eb = $('#endbtns'); eb.style.left = Math.round((V.W + 720 * k) / 2 + 14) + 'px'; eb.style.top = Math.round(10 + 960 * k - 36) + 'px'; eb.style.flexDirection = 'column';
+}
+function center(sel, y) { const w = $(sel); if (!w.classList.contains('open')) return; w.style.left = Math.round((V.W - w.offsetWidth) / 2) + 'px'; w.style.top = (y ?? Math.round((V.H - 32 - w.offsetHeight) / 2)) + 'px'; }
+function show(sel) { $(sel).classList.add('open'); center(sel); }
+function hide(sel) { $(sel).classList.remove('open'); }
+
+/* 合成音效 */
+let ac;
+function tone(f, d = .15, type = 'square', v = .035, w = 0) { try { ac = ac || new AudioContext(); const t = ac.currentTime + w, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02); } catch {} }
+let whirr;
+function spinSound(on) {
+  try {
+    ac = ac || new AudioContext();
+    if (on) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = 70; g.gain.value = .012; o.connect(g).connect(ac.destination); o.start(); o.frequency.linearRampToValueAtTime(140, ac.currentTime + 1.2); whirr = { o, g }; }
+    else if (whirr) { whirr.o.frequency.linearRampToValueAtTime(40, ac.currentTime + .8); whirr.g.gain.linearRampToValueAtTime(.0001, ac.currentTime + .9); whirr.o.stop(ac.currentTime + 1); whirr = null; }
+  } catch {}
+}
+
+/* 剧本：曲目 = 你自己说过的话里提炼出的今年的几个瞬间 */
+const TRACKS = [['腿伤手术，裸辞', '03:12'], ['本想去做营养师', '02:48'], ['阴差阳错，成了 AI 博主', '04:05'], ['下半年，拿回了时间', '03:30'], ['海边那张照片', '02:16']];
+const LINES = [
+  [1, '你总在被迫停下的时候，才肯给自己转弯。'],
+  [2, '村上春树 29 岁前也没想过写小说，他后来用作息把时间夺了回来。'],
+  [3, '乔布斯说过：只有回头看时，才会明白点点滴滴之间的联系。'],
+  [0, '腿伤、裸辞、营养师、AI——回头看，是同一条线。2026，存好了。'],
+];
+let timers = [];
+const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+function beat(t) { $('#beat').innerHTML = t; }
+
+function reset() {
+  timers.forEach(clearTimeout); timers = []; spinSound(false);
+  ['#w-burn', '#w-booklet', '#w-archive'].forEach(hide);
+  $('#drive').className = 'drive'; $('#tracks').innerHTML = ''; $('#prog').innerHTML = ''; $('#status').textContent = '正在写入……';
+  $('#card').classList.add('reveal'); $$('.ac-mod').forEach(m => m.classList.remove('in', 'lit')); $$('#keys span').forEach(s => s.classList.remove('in')); $('#stamp').classList.remove('in');
+  $('#caption').className = 'caption'; $('#endbtns').classList.remove('on'); $('#w-booklet').classList.remove('rise');
+}
+function confirmStep() { reset(); show('#w-archive'); tone(880, .18); beat('<b>① 确认</b> · 「确定要给 2026 存档吗？」'); }
+
+function run() {
+  hide('#w-archive');
+  // ② 刻录：光盘转起来，今年的瞬间一首首写进曲目
+  show('#w-burn'); $('#drive').classList.add('burning'); spinSound(true);
+  beat('<b>② 刻录</b> · 把今年的几个瞬间一首首写进光盘（曲目来自你说过的话）');
+  const list = $('#tracks');
+  TRACKS.forEach(([t, d], i) => { const li = document.createElement('li'); li.innerHTML = `<span>${String(i + 1).padStart(2, '0')}</span><span>${t}</span><span>${d}</span>`; list.append(li); });
+  const lis = $$('#tracks li');
+  lis.forEach((li, i) => at(300 + i * 620, () => { lis.forEach(x => x.classList.remove('now')); li.classList.add('on', 'now'); tone(1200, .04); }));
+  for (let n = 0; n < 30; n++) at(200 + n * 110, () => $('#prog').insertAdjacentHTML('beforeend', '<i></i>'));
+  // ③ 刻录完成 → 出仓
+  at(3600, () => { $('#status').textContent = '刻录完成 ✓'; lis.forEach(x => x.classList.remove('now')); $('#drive').classList.remove('burning'); $('#drive').classList.add('slowing'); spinSound(false); tone(1046, .12); tone(1318, .2, 'square', .03, .12); beat('<b>③ 刻录完成</b> · 光驱出仓'); });
+  at(4500, () => { $('#drive').classList.add('ejected'); tone(160, .08); tone(120, .1, 'square', .04, .12); });
+  // ④ 内页从光盘仓里升起来
+  at(5300, () => { hide('#w-burn'); const b = $('#w-booklet'); b.classList.add('open', 'rise'); beat('<b>④ 内页升起</b> · 唱片内页一样的存档卡'); tone(523, .1); tone(659, .1, 'square', .03, .1); });
+  // 关键词一个个弹出
+  $$('#keys span').forEach((s, i) => at(6300 + i * 260, () => { s.classList.add('in'); tone(880 + i * 120, .05); }));
+  // ⑤ MOSS 一边说，对应的模块一边亮起来
+  let t = 7400;
+  LINES.forEach(([m, text], i) => {
+    at(t, () => {
+      beat(`<b>⑤ MOSS 收尾</b> · 说到哪一块，哪一块亮起来（${i + 1}/${LINES.length}）`);
+      $$('.ac-mod').forEach(x => x.classList.remove('lit'));
+      if (m) { const mod = $(`.ac-mod[data-m="${m}"]`); mod.classList.add('in', 'lit'); }
+      typeCaption(text);
+    });
+    t += 900 + text.length * 70;
+  });
+  // ⑥ 盖章
+  at(t, () => { $$('.ac-mod').forEach(x => x.classList.add('in')); $$('.ac-mod').forEach(x => x.classList.remove('lit')); $('#stamp').classList.add('in'); $('#desk').classList.add('shake'); tone(90, .25, 'square', .06); tone(60, .3, 'sine', .08, .02); beat('<b>⑥ 盖章</b> · ARCHIVED 2026.12'); });
+  at(t + 300, () => $('#desk').classList.remove('shake'));
+  at(t + 900, () => { $('#endbtns').classList.add('on'); $('#caption').className = 'caption'; beat('<b>⑦ 完成</b> · 「保存图片」导出 1800×2400；卡片文字仍可点击修改'); });
+}
+// 打字声：每个字一下很短的“嗒”（合成的噪声，带一点随机音高，像机械键盘）
+let noiseBuf;
+function keyClick() {
+  try {
+    ac = ac || new AudioContext();
+    if (!noiseBuf) { noiseBuf = ac.createBuffer(1, Math.round(ac.sampleRate * 0.03), ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 6); }
+    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = 1800 + Math.random() * 1400; f.Q.value = 1.2;
+    g.gain.value = 0.35 + Math.random() * 0.15;
+    src.connect(f).connect(g).connect(ac.destination); src.start();
+  } catch {}
+}
+function typeCaption(text) {
+  const c = $('#caption'); c.className = 'caption on';
+  let i = 0;
+  const step = () => { c.innerHTML = `<b>MOSS：</b>${text.slice(0, i)}<span class="cur"></span>`; if (i > 0 && !/[，。、：—\s]/.test(text[i - 1])) keyClick(); if (i++ < text.length) timers.push(setTimeout(step, 55 + Math.random() * 25)); };
+  step();
+}
+
+$('#go').onclick = run;
+$('#play').onclick = () => { confirmStep(); at(1200, run); };
+$('#replay').onclick = () => { confirmStep(); };
+$('#endbtns').firstElementChild.onclick = () => { confirmStep(); at(600, run); };
+window.addEventListener('resize', fit);
+fit(); confirmStep();
+</script>
+</body>
+</html>

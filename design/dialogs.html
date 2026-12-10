@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>90 年代对话框样稿 · 2026 人生存档</title>
+<style>
+:root {
+  --serif: 'Songti SC', 'STSong', 'Noto Serif SC', 'SimSun', serif;
+  --sans: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+  --cur-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='30' viewBox='0 0 11 15' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H7v1h1v1h1v2H8v1H7v-1H6v-2H5v-1H4v1H3v1H2v1H0z' fill='%23262321'/%3E%3Cpath d='M1 2h1v1h1v1h1v1h1v1h1v1h1v1h1v1H6v1h1v1h1v1H7v-2H6v-1H5V9H4v1H3v1H2v1H1z' fill='%23FFFDF6'/%3E%3C/svg%3E") 1 1, default;
+  --cur-hand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='28' viewBox='0 0 13 14' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h2v5h1V4h2v1h1v1h1v1h1v5h-1v2H4v-1H3v-1H2V9H1V7h1V6h2z' fill='%23262321'/%3E%3Cpath d='M5 1v6h1V5h1v2h1V6h1v1h1V8h1v4h-1v1H5v-1H4v-1H3V9H2V8h1v1h1V1z' fill='%23FFFDF6'/%3E%3C/svg%3E") 7 1, pointer;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--sans); color: #262321; background: #E9E4D8; cursor: var(--cur-arrow); }
+button, a, label { cursor: var(--cur-hand); font: inherit; }
+
+.top { position: sticky; top: 0; z-index: 20; background: #262321; color: #F6F1E6; padding: 12px 20px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.top h1 { font-size: 15px; margin: 0 8px 0 0; font-weight: 600; }
+.seg { display: inline-flex; border: 1.5px solid #F6F1E6; border-radius: 999px; overflow: hidden; }
+.seg button { background: none; border: 0; color: inherit; padding: 6px 14px; font-size: 13px; }
+.seg button.on { background: #F6F1E6; color: #262321; font-weight: 600; }
+.top .hint { font-size: 12px; opacity: .7; margin-left: auto; }
+
+.layout { display: grid; grid-template-columns: 250px 1fr; gap: 20px; max-width: 1360px; margin: 0 auto; padding: 20px; }
+.list { background: #FBF8F1; border-radius: 12px; padding: 14px; font-size: 13.5px; align-self: start; position: sticky; top: 72px; }
+.list h3 { font-size: 13px; margin: 6px 0 8px; color: #6E665E; font-weight: 600; }
+.list button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 7px 10px; border-radius: 8px; }
+.list button.on { background: #262321; color: #F6F1E6; }
+.list p { font-size: 12px; color: #6E665E; line-height: 1.6; margin: 14px 4px 0; }
+
+/* ======== 桌面舞台 ======== */
+.desk { position: relative; height: 720px; border-radius: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 30px rgba(38,35,33,.14); }
+.skin-mint .desk { background: #F4EFE2; }
+.skin-mint .desk::before { content: ""; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 720' preserveAspectRatio='none'%3E%3Cpath d='M-20 520 C 300 430, 640 660, 1300 520 L 1300 740 L -20 740 Z' fill='%23CFE6E2'/%3E%3Cpath d='M-20 60 C 320 0, 700 180, 1300 40 L 1300 120 C 700 260, 320 80, -20 150 Z' fill='%23CFE6E2' opacity='.6'/%3E%3C/svg%3E") center/100% 100%; }
+.skin-denim .desk { background-color: #8AA7C8; background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(30,45,70,.05) 0 1px, transparent 1px 3px); }
+.menubar { position: absolute; top: 0; left: 0; right: 0; height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-size: 14px; font-weight: 600; z-index: 3; }
+.skin-mint .menubar { top: 14px; left: 16px; right: 16px; background: #FBF8F1; border: 2px solid #262321; border-radius: 999px; height: 38px; }
+.skin-denim .menubar { background: #EFEAE0; border-bottom: 1.5px solid #2D2A2E; }
+.menubar em { font-style: normal; color: #C0664B; }
+
+/* ======== 对话框（同一套结构，两种皮肤） ======== */
+.dlg { position: relative; z-index: 2; width: 520px; max-width: calc(100% - 32px); animation: pop .22s cubic-bezier(.22,1,.36,1) both; }
+.dlg.shake { animation: shake .36s ease; }
+@keyframes pop { from { opacity: 0; transform: scale(.92) translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes shake { 0%,100% { transform: none } 20%,60% { transform: translateX(-7px) } 40%,80% { transform: translateX(7px) } }
+.ttl { display: flex; align-items: center; gap: 8px; padding: 7px 8px 7px 12px; font-size: 14px; font-weight: 600; user-select: none; }
+.ttl .t { flex: 1; }
+.x { width: 22px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; padding: 0; }
+.msg { display: flex; gap: 18px; align-items: flex-start; padding: 24px 26px 8px; }
+.ico { width: 44px; height: 44px; flex-shrink: 0; }
+.ico svg { width: 100%; height: 100%; }
+.txt { flex: 1; }
+.txt .big { font: 600 26px/1.5 var(--serif); margin: 0; }
+.txt .small { font-size: 14px; line-height: 1.7; color: #5A534C; margin: 8px 0 0; }
+.field { width: 100%; margin-top: 12px; padding: 9px 11px; font: 500 15px var(--sans); background: #fff; }
+.prog { margin-top: 14px; height: 22px; padding: 2px; display: flex; gap: 2px; }
+.prog i { flex: 1; }
+.btns { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 22px 20px; flex-wrap: wrap; }
+.b { min-width: 96px; padding: 8px 18px; font-size: 15px; font-weight: 600; }
+
+/* 皮肤 A：奶油薄荷线稿 */
+.skin-mint .dlg { background: #FBF8F1; border: 2px solid #262321; border-radius: 14px; box-shadow: 5px 5px 0 #262321; overflow: hidden; }
+.skin-mint .ttl { border-bottom: 2px solid #262321; }
+.skin-mint .ttl .t { text-align: center; }
+.skin-mint .ttl::before { content: ""; width: 12px; height: 12px; border: 2px solid #262321; border-radius: 50%; box-shadow: 18px 0 0 -2px #FBF8F1, 18px 0 0 0 #262321; margin-right: 18px; }
+.skin-mint .x { background: none; border: 0; }
+.skin-mint .b { background: #FBF8F1; border: 2px solid #262321; border-radius: 9px; box-shadow: 3px 3px 0 #262321; transition: transform .06s; }
+.skin-mint .b:active { transform: translate(3px,3px); box-shadow: none; }
+.skin-mint .b.def { background: #B5DAD6; }
+.skin-mint .b.alt { background: #F2BFA2; }
+.skin-mint .field { border: 2px solid #262321; border-radius: 8px; }
+.skin-mint .prog { border: 2px solid #262321; border-radius: 999px; background: #fff; }
+.skin-mint .prog i { background: #B5DAD6; border-radius: 999px; }
+.skin-mint .prog i.off { background: transparent; }
+
+/* 皮肤 C：牛仔粉蓝 Win95 */
+.skin-denim .dlg { background: #EFEAE0; border: 1.5px solid #2D2A2E; box-shadow: inset 1.5px 1.5px 0 #fff, inset -1.5px -1.5px 0 #C9C1B3, 4px 4px 0 rgba(36,44,62,.32); }
+.skin-denim .ttl { background: linear-gradient(90deg, #D28E9A, #E7BBC3); color: #fff; border-bottom: 1.5px solid #2D2A2E; }
+.skin-denim .dlg.blue .ttl { background: linear-gradient(90deg, #3A5286, #6D84B4); }
+.skin-denim .x { background: #EFEAE0; color: #2D2A2E; border: 1px solid #2D2A2E; box-shadow: inset 1px 1px 0 #fff; }
+.skin-denim .b { background: #EFEAE0; border: 1.5px solid #2D2A2E; box-shadow: inset 1.5px 1.5px 0 #fff, inset -1.5px -1.5px 0 #B8AFA2; }
+.skin-denim .b:active { box-shadow: inset 1.5px 1.5px 0 #B8AFA2; transform: translate(1px,1px); }
+.skin-denim .b.def { outline: 1.5px dotted #2D2A2E; outline-offset: -6px; border-width: 2.5px; }
+.skin-denim .b.alt { background: #F4DCE0; }
+.skin-denim .field { border: 1.5px solid #2D2A2E; box-shadow: inset 1.5px 1.5px 0 #CFC7BA; }
+.skin-denim .prog { border: 1.5px solid #2D2A2E; background: #FBF9F4; box-shadow: inset 1.5px 1.5px 0 #CFC7BA; }
+.skin-denim .prog i { background: linear-gradient(180deg, #EAB7C0, #D48C99); }
+.skin-denim .prog i.off { background: transparent; }
+
+
+/* ======== 时钟 + 倒计时小窗（真的会走，点一下切换） ======== */
+.clock { position: absolute; z-index: 2; right: 28px; top: 74px; width: 210px; text-align: left; padding: 0; background: none; border: 0; }
+.skin-denim .clock { top: 54px; }
+.clock .ttl { font-size: 12.5px; padding: 5px 8px 5px 10px; }
+.clock .face { padding: 12px 14px 14px; }
+.clock .time { font: 700 30px/1 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 1px; }
+.clock .time small { font-size: 16px; opacity: .55; margin-left: 2px; }
+.clock .date { font-size: 12.5px; margin-top: 6px; color: #5A534C; }
+.clock .cd { margin-top: 12px; padding: 9px 10px; display: flex; align-items: baseline; gap: 6px; }
+.clock .cd b { font: 700 34px/1 'SF Mono', Menlo, Consolas, monospace; }
+.clock .cd span { font-size: 14px; font-weight: 600; }
+.clock .cd.precise b { font-size: 20px; }
+.clock .tip { font-size: 11px; color: #8A8178; margin-top: 7px; }
+.skin-mint .clock .win { background: #FBF8F1; border: 2px solid #262321; border-radius: 14px; box-shadow: 4px 4px 0 #262321; overflow: hidden; }
+.skin-mint .clock .ttl { border-bottom: 2px solid #262321; }
+.skin-mint .clock .cd { background: #CFE6E2; border: 2px solid #262321; border-radius: 10px; }
+.skin-mint .clock .cd b { color: #C0664B; }
+.skin-denim .clock .win { background: #EFEAE0; border: 1.5px solid #2D2A2E; box-shadow: inset 1.5px 1.5px 0 #fff, inset -1.5px -1.5px 0 #C9C1B3, 3px 3px 0 rgba(36,44,62,.3); }
+.skin-denim .clock .ttl { background: linear-gradient(90deg, #3A5286, #6D84B4); color: #fff; border-bottom: 1.5px solid #2D2A2E; }
+.skin-denim .clock .cd { background: linear-gradient(180deg, #B5C5D6, #98AFC7); border: 1.5px solid #2D2A2E; box-shadow: inset 1.5px 1.5px 0 rgba(255,255,255,.6); color: #232A36; }
+.skin-mint .clock .ttl::before { width: 9px; height: 9px; margin-right: 14px; box-shadow: 14px 0 0 -2px #FBF8F1, 14px 0 0 0 #262321; }
+main { min-width: 0; }
+.desk { padding-top: 120px; }
+@media (max-width: 1100px) {
+  .layout { grid-template-columns: 1fr; }
+  .list { position: static; display: flex; flex-wrap: wrap; gap: 4px; }
+  .list h3, .list p { width: 100%; }
+  .list button { width: auto; }
+}
+@media (max-width: 900px) {
+  .desk { height: auto; min-height: 640px; flex-direction: column; justify-content: flex-start; padding: 70px 0 30px; gap: 18px; }
+  .clock { position: relative; right: auto; top: auto; align-self: flex-end; margin-right: 16px; }
+  .ghost { display: none; }
+}
+.log { margin-top: 12px; font-size: 13px; color: #6E665E; min-height: 20px; }
+.log b { color: #262321; }
+.ghost { position: absolute; z-index: 1; opacity: .55; transform: translate(-90px, -60px) scale(.94); pointer-events: none; filter: saturate(.8); }
+</style>
+</head>
+<body class="skin-mint">
+<div class="top">
+  <h1>90 年代对话框样稿 · 每个窗口都是一个能点的系统对话框</h1>
+  <div class="seg" id="skinSeg"><button class="on" data-skin="mint">奶油薄荷线稿</button><button data-skin="denim">牛仔粉蓝 Win95</button></div>
+  <span class="hint">按钮都能点 · Enter = 默认按钮 · Esc = 关闭</span>
+</div>
+
+<div class="layout">
+  <aside class="list" id="list">
+    <h3>开场（幕 1）</h3>
+    <button data-go="hello">① 你好呀</button>
+    <button data-go="q">② 快乐吗？开心 / 不开心</button>
+    <button data-go="open_unhappy">③ 打开存档（不开心分支）</button>
+    <button data-go="open_happy">③ 打开存档（开心分支）</button>
+    <h3>聊天前（幕 2）</h3>
+    <button data-go="key">填 MOSS API Key</button>
+    <button data-go="mic">开启麦克风</button>
+    <h3>聊天中（幕 3–4）</h3>
+    <button data-go="vision">给 MOSS 看照片</button>
+    <button data-go="end">结束对话</button>
+    <h3>收尾（幕 5）</h3>
+    <button data-go="archive">确定存档吗？</button>
+    <button data-go="progress">正在存档…</button>
+    <button data-go="done">存档卡已生成</button>
+    <p>说明：开场「快乐吗」的回答会带进 MOSS 的第一句话里，比如选“不开心”，它会先接住这一点再提问。三种预设按钮本身不弹确认框（避免打断聊天），只有「③ 收尾存档」和「结束」这种不可逆的操作才确认。</p>
+  </aside>
+  <main>
+    <div class="desk" id="desk">
+      <div class="menubar"><span>2026 人生存档</span><span>还剩 <em>18</em> 天</span></div>
+      <button class="clock" id="clock" title="点一下切换倒计时显示">
+        <div class="win">
+          <div class="ttl"><span class="t">Clock.exe</span></div>
+          <div class="face">
+            <div class="time" id="ckTime">00:00<small>:00</small></div>
+            <div class="date" id="ckDate">2026.12.14 · 周一</div>
+            <div class="cd" id="ckCd"><b id="ckDays">18</b><span>天后就是 2027</span></div>
+            <div class="tip">点一下，看精确到秒的倒计时</div>
+          </div>
+        </div>
+      </button>
+      <div id="ghost"></div>
+      <div id="slot"></div>
+    </div>
+    <div class="log" id="log">点左边任意一个对话框，或直接在桌面上点按钮往下走。</div>
+  </main>
+</div>
+
+<script>
+const ICONS = {
+  info: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M5 1h6v1h2v2h1v2h1v4h-1v2h-1v2h-2v1H5v-1H3v-2H2v-2H1V6h1V4h1V2h2z" fill="#FBF8F1" stroke="#262321"/><rect x="7" y="4" width="2" height="2" fill="#5B7FB8"/><rect x="7" y="7" width="2" height="5" fill="#5B7FB8"/></svg>`,
+  q: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M5 1h6v1h2v2h1v2h1v4h-1v2h-1v2h-2v1H5v-1H3v-2H2v-2H1V6h1V4h1V2h2z" fill="#FBF8F1" stroke="#262321"/><path d="M6 4h4v1h1v2h-1v1H9v2H7V8h1V7h1V5H7v1H5V5h1z" fill="#C0664B"/><rect x="7" y="11" width="2" height="2" fill="#C0664B"/></svg>`,
+  heart: `<svg viewBox="0 0 11 10" shape-rendering="crispEdges"><path d="M2 0h2v1h1v1h1V1h1V0h2v1h1v3H9v1H8v1H7v1H6v1H5V7H4V6H3V5H2V4H1V1h1V0z" fill="#E8A2AE" stroke="#262321" stroke-width=".7"/></svg>`,
+  warn: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M7 1h2v2h1v3h1v3h1v3h1v3H3v-3h1V9h1V6h1V3h1z" fill="#F6E3A8" stroke="#262321"/><rect x="7" y="5" width="2" height="5" fill="#262321"/><rect x="7" y="11" width="2" height="2" fill="#262321"/></svg>`,
+  mic: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="5" y="1" width="6" height="9" fill="#CFE6E2" stroke="#262321"/><path d="M3 7v2h1v2h2v1h4v-1h2V9h1V7" fill="none" stroke="#262321"/><rect x="7" y="12" width="2" height="2" fill="#262321"/><rect x="5" y="14" width="6" height="1" fill="#262321"/></svg>`,
+  cam: `<svg viewBox="0 0 16 14" shape-rendering="crispEdges"><rect x="1" y="3" width="14" height="10" fill="#FBF8F1" stroke="#262321"/><rect x="5" y="1" width="6" height="2" fill="#FBF8F1" stroke="#262321"/><rect x="5" y="5" width="6" height="6" fill="#CFE6E2" stroke="#262321"/><rect x="12" y="4" width="2" height="1" fill="#E397A4"/></svg>`,
+  disk: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="1" y="1" width="14" height="14" fill="#9DB4D6" stroke="#262321"/><rect x="4" y="1" width="8" height="5" fill="#FBF8F1" stroke="#262321"/><rect x="9" y="2" width="2" height="3" fill="#262321"/><rect x="3" y="9" width="10" height="5" fill="#FBF8F1" stroke="#262321"/></svg>`,
+  key: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="1" y="5" width="6" height="6" fill="#F6E3A8" stroke="#262321"/><rect x="3" y="7" width="2" height="2" fill="#262321"/><rect x="7" y="7" width="8" height="2" fill="#F6E3A8" stroke="#262321"/><rect x="12" y="9" width="2" height="2" fill="#262321"/></svg>`,
+};
+
+let answer = null;
+const D = {
+  hello: { title: 'Reminder', icon: 'heart', big: '你好呀，30 岁的我。', btns: [['你好呀', 'q', 'def']] },
+  q: { title: 'Question.exe', icon: 'q', blue: true, big: '12 岁以为 30 岁什么都有了——<br>现在的你，快乐吗？',
+       btns: [['开心', 'open_happy', 'def'], ['不开心', 'open_unhappy', 'alt']] },
+  open_happy: { title: '2026_LIFE_ARCHIVE', icon: 'heart', big: '真好。', small: '那今晚就聊聊：今年到底是什么，让你开心的？',
+       btns: [['打开 2026 人生存档', 'mic', 'def'], ['再等等', 'later']] },
+  open_unhappy: { title: '2026_LIFE_ARCHIVE', icon: 'heart', big: '没关系，今晚不用假装开心。', small: '我们把这一年慢慢聊完，聊完给它存个档。',
+       btns: [['打开 2026 人生存档', 'mic', 'def'], ['再等等', 'later']] },
+  key: { title: 'MOSS_API_KEY.cfg', icon: 'key', blue: true, big: '填入 MOSS API Key，开启语音深聊', small: '在 platform.moss.cn 免费领取 · MOSS-Live 1.1 限免至 12 月 20 日。Key 只存在你自己的浏览器里。', field: 'sk-...',
+       btns: [['去领取 Key', 'keylink'], ['连接', 'mic', 'def']] },
+  mic: { title: 'MOSS-Live 1.1', icon: 'mic', big: 'MOSS 想听你说话。', small: '要开启麦克风吗？停下来想多久都可以，它会等你；想插嘴随时插。',
+       btns: [['不了', 'close'], ['开启麦克风', 'chat', 'def']] },
+  vision: { title: 'Camera.exe', icon: 'cam', blue: true, big: '给 MOSS 看看你的 2026？', small: '举一张今年的照片给镜头，或者直接选一张，它会看着画面主动聊。这张照片也会成为存档卡封面。',
+       btns: [['取消', 'close'], ['选一张照片', 'photo', 'alt'], ['打开镜头', 'camera', 'def']] },
+  end: { title: 'MOSS-Live 1.1', icon: 'warn', big: '要结束今晚的对话吗？', small: '结束后就不能接着刚才往下聊了。',
+       btns: [['再聊会儿', 'close', 'def'], ['结束', 'ended']] },
+  archive: { title: 'Archive.exe', icon: 'disk', blue: true, big: '确定要给 2026 存档吗？', small: 'MOSS 会总结你今年的选择惯性、找一位同频的破局人物，再开一句书单解药。',
+       btns: [['再聊会儿', 'close'], ['存档', 'progress', 'def']] },
+  progress: { title: 'Archive.exe', icon: 'disk', blue: true, big: '正在存档……', small: 'MOSS 正在写你的《2026 人生存档卡》', prog: true,
+       btns: [['取消', 'close']] },
+  done: { title: '2026_LIFE_ARCHIVE.CARD', icon: 'heart', big: '存档完成 ♡', small: '你的《2026 人生存档卡》已经生成。',
+       btns: [['再看看', 'close'], ['保存图片', 'saved', 'def']] },
+};
+const AFTER = {
+  later: () => { const d = document.querySelector('.dlg'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake');
+    d.querySelector('.small').textContent = '别躲啦，2026 只剩 18 天了，打开看一眼嘛～'; beep(330); return true; },
+  keylink: () => { say('（会在新窗口打开 platform.moss.cn）'); return true; },
+  chat: () => { say(`→ 进入对话工作台。MOSS 的第一句会接住你刚才选的「<b>${answer || '—'}</b>」。`); return false; },
+  close: () => { say('对话框关闭，回到原来的画面。'); return false; },
+  ended: () => { say('→ 对话已结束。'); return false; },
+  photo: () => { say('→ 打开系统选图（真实页面里会弹出文件选择）'); return false; },
+  camera: () => { say('→ 镜头小窗打开（真实页面里会请求摄像头权限）'); return false; },
+  saved: () => { say('→ 已保存 1800×2400 高清存档卡'); beep(1046); return false; },
+};
+
+const slot = document.getElementById('slot'), ghost = document.getElementById('ghost');
+let current = null, progTimer = null;
+function say(h) { document.getElementById('log').innerHTML = h; }
+
+function render(id, keepGhost) {
+  clearInterval(progTimer);
+  const d = D[id]; if (!d) return;
+  ghost.innerHTML = keepGhost && current && D[current] ? html(current, true) : '';
+  current = id;
+  slot.innerHTML = html(id);
+  document.querySelectorAll('#list button').forEach(b => b.classList.toggle('on', b.dataset.go === id));
+  beep(id === 'q' ? 880 : 740);
+  if (d.prog) {
+    let n = 0; const bar = slot.querySelector('.prog');
+    progTimer = setInterval(() => {
+      n++; [...bar.children].forEach((i, k) => i.classList.toggle('off', k >= n));
+      if (n >= 12) { clearInterval(progTimer); setTimeout(() => render('done'), 400); }
+    }, 220);
+  }
+  const def = slot.querySelector('.b.def'); if (def) def.focus({ preventScroll: true });
+}
+function html(id, isGhost) {
+  const d = D[id];
+  return `<div class="dlg ${d.blue ? 'blue' : ''} ${isGhost ? 'ghost' : ''}" role="dialog">
+    <div class="ttl"><span class="t">${d.title}</span><button class="x" data-to="close" aria-label="关闭">×</button></div>
+    <div class="msg"><div class="ico">${ICONS[d.icon]}</div><div class="txt">
+      <p class="big">${d.big}</p>${d.small ? `<p class="small">${d.small}</p>` : ''}
+      ${d.field ? `<input class="field" placeholder="${d.field}" />` : ''}
+      ${d.prog ? `<div class="prog">${'<i class="off"></i>'.repeat(12)}</div>` : ''}
+    </div></div>
+    <div class="btns">${d.btns.map(([t, to, k]) => `<button class="b ${k || ''}" data-to="${to}">${t}</button>`).join('')}</div>
+  </div>`;
+}
+
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (g) { render(g.dataset.go); say('跳到：' + g.textContent); return; }
+  const s = e.target.closest('[data-skin]');
+  if (s) { document.body.className = 'skin-' + s.dataset.skin; document.querySelectorAll('[data-skin]').forEach(b => b.classList.toggle('on', b === s)); return; }
+  const b = e.target.closest('[data-to]'); if (!b || b.closest('.ghost')) return;
+  const to = b.dataset.to;
+  if (current === 'q') answer = b.textContent;
+  beep(520, .06, 'square');
+  if (AFTER[to]) { if (AFTER[to]()) return; slot.innerHTML = ''; ghost.innerHTML = ''; current = null; return; }
+  render(to, current === 'hello' || current === 'q');
+  if (current === 'open_happy' || current === 'open_unhappy') say(`你选了「<b>${answer}</b>」`);
+});
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { slot.innerHTML = ''; ghost.innerHTML = ''; current = null; }
+});
+
+let ac;
+function beep(f = 660, d = .14, type = 'triangle') {
+  try { ac = ac || new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(.0001, ac.currentTime); g.gain.exponentialRampToValueAtTime(.05, ac.currentTime + .01); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + d);
+    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d + .02); } catch {}
+}
+
+// 时钟：时间是真实时间；日期按实拍当天 2026.12.14 算（真实页面里会用当天日期，博主模式固定 12.14）
+const SHOOT = { y: 2026, m: 11, d: 14 };
+let precise = false;
+function tick() {
+  const now = new Date();
+  const t = new Date(SHOOT.y, SHOOT.m, SHOOT.d, now.getHours(), now.getMinutes(), now.getSeconds());
+  const p = n => String(n).padStart(2, '0');
+  document.getElementById('ckTime').innerHTML = `${p(t.getHours())}:${p(t.getMinutes())}<small>:${p(t.getSeconds())}</small>`;
+  document.getElementById('ckDate').textContent = `${t.getFullYear()}.${p(t.getMonth() + 1)}.${p(t.getDate())} · 周${'日一二三四五六'[t.getDay()]}`;
+  const ms = new Date(SHOOT.y + 1, 0, 1) - t;
+  const cd = document.getElementById('ckCd');
+  cd.classList.toggle('precise', precise);
+  if (precise) {
+    const s = Math.floor(ms / 1000);
+    cd.innerHTML = `<b>${Math.floor(s / 86400)}天 ${p(Math.floor(s % 86400 / 3600))}:${p(Math.floor(s % 3600 / 60))}:${p(s % 60)}</b>`;
+  } else cd.innerHTML = `<b>${Math.ceil(ms / 864e5)}</b><span>天后就是 2027</span>`;
+}
+document.getElementById('clock').addEventListener('click', e => { e.stopPropagation(); precise = !precise; beep(precise ? 988 : 660, .08, 'square'); tick(); });
+setInterval(tick, 1000); tick();
+render('hello');
+</script>
+</body>
+</html>

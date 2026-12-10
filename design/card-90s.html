@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>存档卡 · 90 年代 PC × 港风</title>
+<style>
+@font-face { font-family: 'FusionPixel'; src: url(/fonts/fusion-pixel.woff2) format('woff2'); font-display: block; }
+:root {
+  --px: 'FusionPixel', 'SimSun', monospace;
+  --gray: #C0C0C0; --navy: #000080; --navy2: #1084D0; --teal: #008080;
+  --red: #D7261E; --yellow: #FFD400; --black: #111; --white: #FFFFFF; --term: #39FF7A;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #1E1E1E; color: #eee; font-family: 'PingFang SC', sans-serif; }
+.top { padding: 14px 22px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+.top h1 { font-size: 16px; margin: 0; }
+.top button { background: none; color: inherit; border: 1.5px solid #eee; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.wrap { padding: 0 22px 40px; display: flex; gap: 26px; align-items: flex-start; flex-wrap: wrap; }
+.frame { width: 360px; height: 480px; overflow: hidden; flex-shrink: 0; }
+.frame.big { width: 720px; height: 960px; }
+.frame.big .card { transform: none; }
+.why { max-width: 460px; font-size: 13px; line-height: 1.8; opacity: .85; }
+.why b { color: #FFD400; }
+
+/* ================= 卡片（720×960，所有字号是 12 的倍数，像素字缩放才清楚） ================= */
+.card { width: 720px; height: 960px; transform: scale(.5); transform-origin: 0 0; position: relative; overflow: hidden;
+  font-family: var(--px); color: var(--black); -webkit-font-smoothing: none; image-rendering: pixelated;
+  background-color: var(--teal);
+  background-image: radial-gradient(rgba(0,0,0,.18) 1px, transparent 1.5px); background-size: 6px 6px; }
+
+/* 左侧港风竖排标题条 */
+.vstrip { position: absolute; left: 0; top: 0; bottom: 48px; width: 108px; background: var(--red); border-right: 4px solid var(--black); }
+.vstrip .v { position: absolute; left: 18px; top: 228px; writing-mode: vertical-rl; font-size: 72px; line-height: 72px; color: var(--yellow); letter-spacing: 12px; text-shadow: 6px 6px 0 var(--black); }
+.vstrip .s { position: absolute; left: 12px; bottom: 24px; writing-mode: vertical-rl; font-size: 24px; color: var(--white); letter-spacing: 6px; }
+
+/* 大标题 2026 */
+.big2026 { position: absolute; left: 132px; top: 20px; font-size: 144px; line-height: 144px; color: var(--yellow); text-shadow: 8px 8px 0 var(--black); letter-spacing: -4px; }
+.sub { position: absolute; left: 140px; top: 168px; font-size: 24px; color: var(--white); letter-spacing: 4px; }
+.sub i { font-style: normal; background: var(--black); color: var(--yellow); padding: 0 8px; margin-right: 10px; }
+
+/* 撕页日历 */
+.cal { position: absolute; right: 28px; top: 28px; width: 156px; background: var(--white); border: 4px solid var(--black); box-shadow: 8px 8px 0 var(--black); text-align: center; }
+.cal .h { background: var(--red); color: var(--white); font-size: 24px; line-height: 40px; border-bottom: 4px solid var(--black); }
+.cal .d { font-size: 96px; line-height: 104px; }
+.cal .f { font-size: 12px; line-height: 24px; border-top: 4px dashed var(--black); background: var(--yellow); }
+.cal .f b { font-weight: normal; color: var(--red); }
+
+/* Win95 窗口 */
+.win { position: absolute; background: var(--gray); border: 4px solid; border-color: #fff #000 #000 #fff; box-shadow: inset -4px -4px 0 #808080, inset 4px 4px 0 #DFDFDF, 8px 8px 0 rgba(0,0,0,.55); padding: 4px; }
+.tb { height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 4px 0 8px; color: #fff; font-size: 24px; background: linear-gradient(90deg, var(--navy), var(--navy2)); }
+.tb .t { flex: 1; white-space: nowrap; overflow: hidden; }
+.tb .x { width: 28px; height: 24px; background: var(--gray); color: #000; border: 4px solid; border-color: #fff #000 #000 #fff; font-size: 12px; line-height: 16px; text-align: center; }
+.menu { font-size: 12px; line-height: 24px; padding: 0 8px; display: flex; gap: 16px; }
+
+/* 画图窗口 + 照片 */
+.paint { left: 132px; top: 220px; width: 470px; }
+.paint .body { display: flex; gap: 6px; }
+.tools { width: 52px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; align-content: start; padding-top: 2px; }
+.tools i { height: 22px; background: var(--gray); border: 2px solid; border-color: #fff #000 #000 #fff; position: relative; }
+.tools i::after { content: ""; position: absolute; inset: 5px; background: #000; opacity: .55; }
+.tools i:nth-child(3)::after { background: var(--red); opacity: 1; } .tools i:nth-child(6)::after { background: var(--navy); opacity: 1; }
+.canvasbox { flex: 1; border: 4px solid; border-color: #808080 #fff #fff #808080; background: #fff; }
+canvas.photo { display: block; width: 100%; image-rendering: pixelated; }
+.palette { display: flex; gap: 2px; margin-top: 6px; }
+.palette i { width: 22px; height: 22px; border: 2px solid; border-color: #808080 #fff #fff #808080; }
+
+/* 播放列表（终端绿字） */
+.list { right: 18px; top: 392px; width: 252px; }
+.list .scr { background: #000; color: var(--term); font-size: 12px; line-height: 24px; padding: 8px 10px; border: 4px solid; border-color: #808080 #fff #fff #808080; }
+.list .scr .on { background: var(--term); color: #000; }
+.list .scr .hd { color: var(--yellow); }
+
+/* 解药对话框 */
+.dlg { left: 132px; top: 640px; width: 560px; }
+.dlg .body { display: flex; gap: 16px; padding: 16px 14px 6px; }
+.ico { width: 48px; height: 48px; flex-shrink: 0; }
+.dlg .q { font-size: 24px; line-height: 36px; margin: 0; }
+.dlg .src { font-size: 12px; line-height: 24px; color: #333; margin: 4px 0 0; }
+.dlg .rows { margin: 8px 0 0; padding-top: 8px; border-top: 2px solid #808080; box-shadow: 0 -2px 0 #fff inset; font-size: 12px; line-height: 24px; }
+.dlg .rows b { font-weight: normal; background: var(--navy); color: #fff; padding: 0 6px; margin-right: 6px; }
+.dlg .btns { display: flex; justify-content: center; padding: 4px 0 10px; }
+.btn { min-width: 120px; height: 40px; font: 24px var(--px); background: var(--gray); border: 4px solid; border-color: #fff #000 #000 #fff; box-shadow: inset -2px -2px 0 #808080; outline: 2px dotted #000; outline-offset: -10px; display: flex; align-items: center; justify-content: center; }
+.cursor { position: absolute; left: 452px; top: 878px; width: 33px; height: 45px; }
+
+/* 任务栏：关键词 = 正在运行的程序 */
+.task { position: absolute; left: 0; right: 0; bottom: 0; height: 48px; background: var(--gray); border-top: 4px solid #fff; display: flex; align-items: center; gap: 6px; padding: 0 6px; font-size: 12px; }
+.task .start { height: 36px; padding: 0 10px; display: flex; align-items: center; gap: 6px; font-size: 24px; border: 4px solid; border-color: #fff #000 #000 #fff; }
+.task .start i { width: 20px; height: 20px; background: conic-gradient(var(--red) 0 25%, #0A0 0 50%, #FFD400 0 75%, #1E5BD8 0); }
+.task .k { height: 36px; padding: 0 10px; display: flex; align-items: center; font-size: 12px; border: 4px solid; border-color: #fff #000 #000 #fff; background: var(--gray); }
+.task .k.on { border-color: #000 #fff #fff #000; background: #DFDFDF; }
+.task .tray { margin-left: auto; height: 36px; padding: 0 10px; display: flex; align-items: center; border: 2px solid; border-color: #808080 #fff #fff #808080; }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>存档卡 · 90 年代 PC × 港风（样稿）</h1>
+  <button id="zoom">放大到原尺寸看</button>
+  <span style="opacity:.7">字体：开源像素中文字体 Fusion Pixel（电脑点阵字）</span>
+</div>
+<div class="wrap">
+  <div class="frame" id="frame"><div class="card">
+    <div class="vstrip"><div class="v">人生存档</div><div class="s">LIFE ARCHIVE</div></div>
+    <div class="big2026">2026</div>
+    <div class="sub"><i>SIDE A</i>30 岁的我</div>
+
+    <div class="cal"><div class="h">十二月 DEC</div><div class="d">14</div><div class="f">距 2027 还剩 <b>18</b> 天</div></div>
+
+    <div class="win paint">
+      <div class="tb"><span class="t">2026.bmp - 画图</span><span class="x">×</span></div>
+      <div class="menu"><span>文件(F)</span><span>编辑(E)</span><span>查看(V)</span><span>图像(I)</span></div>
+      <div class="body">
+        <div class="tools"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="canvasbox"><canvas class="photo" width="372" height="270"></canvas></div>
+      </div>
+      <div class="palette"><i style="background:#000"></i><i style="background:#808080"></i><i style="background:#D7261E"></i><i style="background:#FFD400"></i><i style="background:#0A0"></i><i style="background:#008080"></i><i style="background:#000080"></i><i style="background:#C0C0C0"></i><i style="background:#fff"></i><i style="background:#F07BB0"></i><i style="background:#6BC5E8"></i><i style="background:#A0522D"></i></div>
+    </div>
+
+    <div class="win list">
+      <div class="tb"><span class="t">SIDE A.m3u</span><span class="x">×</span></div>
+      <div class="scr">
+        <div class="hd">▶ 今年的五个瞬间</div>
+        <div>01 腿伤手术，裸辞</div>
+        <div>02 本想去做营养师</div>
+        <div>03 阴差阳错，成了AI博主</div>
+        <div>04 下半年，拿回了时间</div>
+        <div class="on">05 海边那张照片</div>
+      </div>
+    </div>
+
+    <div class="win dlg">
+      <div class="tb"><span class="t">解药.txt</span><span class="x">×</span></div>
+      <div class="body">
+        <svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M5 1h6v1h2v2h1v2h1v4h-1v2h-1v2h-2v1H5v-1H3v-2H2v-2H1V6h1V4h1V2h2z" fill="#fff" stroke="#000"/><rect x="7" y="4" width="2" height="2" fill="#000080"/><rect x="7" y="7" width="2" height="5" fill="#000080"/></svg>
+        <div>
+          <p class="q">只有在回头看时，<br/>才会明白点点滴滴之间的联系。</p>
+          <p class="src">——乔布斯《连点成线》· 专治：必须先想清楚才敢停下</p>
+          <div class="rows">
+            <div><b>选择惯性</b>总在被迫停下时才肯转弯，想慢，却习惯用“更快”证明自己。</div>
+            <div><b>同频的人</b>村上春树：29 岁前开爵士酒吧，后来用作息夺回了时间。</div>
+          </div>
+        </div>
+      </div>
+      <div class="btns"><div class="btn">存档(S)</div></div>
+    </div>
+    <svg class="cursor" viewBox="0 0 11 15" shape-rendering="crispEdges"><path d="M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H7v1h1v1h1v2H8v1H7v-1H6v-2H5v-1H4v1H3v1H2v1H0z" fill="#000"/><path d="M1 2h1v1h1v1h1v1h1v1h1v1h1v1h1v1H6v1h1v1h1v1H7v-2H6v-1H5V9H4v1H3v1H2v1H1z" fill="#fff"/></svg>
+
+    <div class="task">
+      <div class="start"><i></i>开始</div>
+      <div class="k on">意外破局</div><div class="k">夺回时间</div><div class="k">向内生长</div>
+      <div class="tray">致 2027：慢一点没关系</div>
+    </div>
+  </div></div>
+  <div class="why">
+    <p><b>思路：</b>整张卡就是一张 90 年代电脑桌面的截图 + 港片海报的版式。</p>
+    <p>① <b>港风</b>：左边红底黄字的竖排大标题「人生存档」、巨大的黄色「2026」、撕页日历「14」，都是硬边黑色投影，像老港片海报。</p>
+    <p>② <b>90s PC</b>：照片放进「画图」窗口里，旁边是绿字黑底的播放列表（今年的五个瞬间），书单解药是一个系统对话框，鼠标箭头正指着「存档」按钮；三个关键词是任务栏里正在运行的程序。</p>
+    <p>③ <b>层次</b>：第一眼「2026 / 人生存档」→ 第二眼照片 → 第三眼那句话，其余都是 12px 小字。</p>
+    <p>④ <b>字体</b>：全部用电脑点阵字，字号都是 12 的整倍数，放大后依然一格一格清清楚楚。照片做了降分辨率 + 港片胶片调色（暗部偏绿、亮部偏暖）+ 颗粒。</p>
+  </div>
+</div>
+
+<script>
+// 照片：降到一半分辨率（像素感）+ 港片调色 + 颗粒
+const img = new Image(); img.src = '/assets/cover-default.jpg';
+img.onload = () => {
+  const cv = document.querySelector('canvas.photo'), W = cv.width, H = cv.height, s = 3;
+  const w = Math.floor(W / s), h = Math.floor(H / s);
+  const t = document.createElement('canvas'); t.width = w; t.height = h; const x = t.getContext('2d');
+  const k = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+  x.drawImage(img, (w - img.naturalWidth * k) / 2, (h - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k);
+  const d = x.getImageData(0, 0, w, h), p = d.data;
+  for (let i = 0; i < p.length; i += 4) {
+    let r = p[i], g = p[i + 1], b = p[i + 2];
+    const l = (r * .3 + g * .59 + b * .11) / 255;
+    // 暗部偏青绿，亮部偏暖黄
+    r = r * (0.95 + 0.12 * l) + 4; g = g * (0.98 + 0.05 * l) + 8 * (1 - l); b = b * (0.97 - 0.1 * l) + 10 * (1 - l);
+    const n = (Math.random() - .5) * 16;
+    // 色阶压缩：每通道 8 级
+    p[i] = Math.round(Math.min(255, Math.max(0, r + n)) / 24) * 24;
+    p[i + 1] = Math.round(Math.min(255, Math.max(0, g + n)) / 24) * 24;
+    p[i + 2] = Math.round(Math.min(255, Math.max(0, b + n)) / 24) * 24;
+  }
+  x.putImageData(d, 0, 0);
+  const o = cv.getContext('2d'); o.imageSmoothingEnabled = false; o.drawImage(t, 0, 0, w * s, h * s);
+};
+document.getElementById('zoom').onclick = e => { const f = document.getElementById('frame'); f.classList.toggle('big'); e.target.textContent = f.classList.contains('big') ? '缩小' : '放大到原尺寸看'; };
+</script>
+</body>
+</html>

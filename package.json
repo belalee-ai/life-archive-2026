@@ -1,0 +1,15 @@
+{
+  "name": "bela-annual-chat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "《2026 人生存档》— MOSS-Live 1.1 实时语音复盘网页（BYOK）",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "engines": { "node": ">=18" }
+}

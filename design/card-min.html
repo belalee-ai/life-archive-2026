@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>存档卡 · 四个极简方向</title>
+<style>
+@font-face { font-family: 'FusionPixel'; src: url(/fonts/fusion-pixel.woff2) format('woff2'); font-display: block; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #2A2A2A; color: #EEE; font-family: 'PingFang SC', sans-serif; }
+.top { padding: 14px 22px 4px; font-size: 13px; line-height: 1.7; }
+.top h1 { font-size: 16px; margin: 0 0 4px; }
+.row { display: flex; gap: 22px; padding: 14px 22px 40px; flex-wrap: wrap; }
+.col h2 { font-size: 14px; margin: 0 0 2px; }
+.col > p { font-size: 12px; opacity: .7; margin: 0 0 8px; width: 300px; line-height: 1.6; }
+.frame { width: 300px; height: 400px; overflow: hidden; cursor: zoom-in; }
+.frame.big { width: 720px; height: 960px; cursor: zoom-out; }
+.frame.big .card { transform: none; }
+
+/* 通用：720×960，像素字，字号都是 12 的倍数，严格单列 */
+.card { width: 720px; height: 960px; transform: scale(.41667); transform-origin: 0 0; position: relative; overflow: hidden;
+  font-family: 'FusionPixel', monospace; -webkit-font-smoothing: none; padding: 48px 60px; display: flex; flex-direction: column; }
+.card canvas { display: block; width: 100%; image-rendering: pixelated; }
+.hd { display: flex; justify-content: space-between; align-items: baseline; font-size: 24px; }
+.hd b { font-weight: normal; font-size: 48px; line-height: 48px; }
+.kw { display: flex; gap: 24px; font-size: 24px; margin-top: 24px; }
+.card .q { font-size: 36px; line-height: 54px; margin: 28px 0 0; }
+.src { font-size: 12px; line-height: 24px; margin-top: 8px; opacity: .7; }
+.rows { margin-top: 24px; font-size: 12px; line-height: 24px; }
+.rows div { display: grid; grid-template-columns: 96px 1fr; }
+.ft { margin-top: auto; display: flex; justify-content: space-between; font-size: 12px; line-height: 24px; }
+
+/* ① 一个窗口：纯色桌面上只放一个系统窗口（青绿 + 灰 + 藏蓝） */
+.v1 { background: #008080; padding: 56px 48px; }
+.v1 .win { flex: 1; display: flex; flex-direction: column; background: #C0C0C0; color: #000; border: 4px solid; border-color: #fff #000 #000 #fff; box-shadow: inset -4px -4px 0 #808080; }
+.v1 .tb { height: 40px; background: #000080; color: #fff; font-size: 24px; line-height: 40px; padding: 0 12px; display: flex; justify-content: space-between; }
+.v1 .tb i { font-style: normal; width: 28px; height: 28px; margin-top: 6px; background: #C0C0C0; color: #000; font-size: 12px; line-height: 20px; text-align: center; border: 4px solid; border-color: #fff #000 #000 #fff; }
+.v1 .in { flex: 1; display: flex; flex-direction: column; padding: 24px 28px 20px; }
+.v1 .ph { border: 4px solid; border-color: #808080 #fff #fff #808080; }
+.v1 .kw span { padding: 0 12px; border: 4px solid; border-color: #fff #000 #000 #fff; }
+.v1 .hd b { color: #000080; }
+
+/* ② 针式打印纸：白纸黑字，只有一个红色 */
+.v2 { background: #F5F3EC; color: #111; padding: 40px 84px; }
+.v2::before, .v2::after { content: ""; position: absolute; top: 0; bottom: 0; width: 44px; border: 0 dashed #B8B4A8; background: radial-gradient(circle, #2A2A2A 7px, transparent 8px) center 12px / 44px 36px repeat-y; }
+.v2::before { left: 0; border-right-width: 2px; } .v2::after { right: 0; border-left-width: 2px; }
+.v2 .hd b { color: #D7261E; }
+.v2 .rule { height: 0; border-top: 4px dashed #111; margin: 20px 0; }
+.v2 .kw span::before { content: "■ "; color: #D7261E; }
+
+/* ③ DOS 屏幕：黑底 + 琥珀色，只有两种颜色 */
+.v3 { background: #0C0A06; color: #FFB000; }
+.v3 .hd b::after { content: "_"; animation: none; }
+.v3 .kw span::before { content: "> "; }
+.v3 .ph { border: 4px solid #FFB000; padding: 4px; }
+.v3 .src, .v3 .rows, .v3 .ft { opacity: .75; }
+
+/* ④ 港风单色：一种红 + 米白，大字 */
+.v4 { background: #A8111F; color: #F3E6C8; }
+.v4 .hd b { font-size: 72px; line-height: 72px; }
+.v4 .hd { align-items: flex-end; }
+.v4 .ph { border: 4px solid #F3E6C8; }
+.v4 .kw span { border-bottom: 4px solid #F3E6C8; }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>存档卡 · 四个极简方向（点卡片放大 / 缩小）</h1>
+  每版最多 2–3 种颜色；结构统一一条竖线：标题 → 照片 → 关键词 → 那句话 → 两行小字 → 落款；全部电脑点阵字；最多一个窗口。
+</div>
+<div class="row" id="row"></div>
+
+<script>
+const C = {
+  no: 'No.1214', who: '30 岁的我', date: '2026.12.14',
+  kw: ['意外破局', '夺回时间', '向内生长'],
+  q: '只有在回头看时，<br/>才会明白点点滴滴之间的联系。',
+  src: '—— 乔布斯《连点成线》· 专治：必须先想清楚才敢停下',
+  rows: [['选择惯性', '总在被迫停下时才肯转弯；想慢，却习惯用“更快”证明自己。'], ['同频的人', '村上春树：29 岁前开爵士酒吧，后来用作息夺回了时间。']],
+  to: '致 2027：慢一点没关系，每一步都算数。',
+};
+const inner = (photoH) => `
+  <div class="hd"><b>2026 人生存档</b><span>${C.no}</span></div>
+  <div style="height:24px"></div>
+  <div class="ph"><canvas data-h="${photoH}"></canvas></div>
+  <div class="kw">${C.kw.map(k => `<span>${k}</span>`).join('')}</div>
+  <p class="q">${C.q}</p>
+  <div class="src">${C.src}</div>
+  <div class="rows">${C.rows.map(([a, b]) => `<div><span>${a}</span><span>${b}</span></div>`).join('')}</div>
+  <div class="ft"><span>${C.to}</span><span>${C.who} · ${C.date}</span></div>`;
+const V = [
+  { id: 'v1', name: '① 一个窗口', why: '纯青绿色桌面上只放一个系统窗口，所有内容都在窗口里。最贴合 2008 电脑界面。', mode: 'color', ph: 270,
+    html: () => `<div class="win"><div class="tb"><span>2026_人生存档.txt</span><i>×</i></div><div class="in">${inner(250)}</div></div>` },
+  { id: 'v2', name: '② 针式打印纸', why: '像当年针式打印机打出来的连续纸：白纸、黑字、两边带孔，只有标题一个红色。最干净、最像“存档”。', mode: 'bw', ph: 290 },
+  { id: 'v3', name: '③ DOS 屏幕', why: '黑底琥珀字，只有两种颜色，照片也变成琥珀色像素画。最有“电脑感”和深夜感。', mode: 'amber', ph: 290 },
+  { id: 'v4', name: '④ 港风单色', why: '整张只用一种港片红 + 米白，大字标题。有港风海报的气质，但颜色只有两种。', mode: 'duo', ph: 290 },
+];
+const row = document.getElementById('row');
+V.forEach(v => {
+  const col = document.createElement('div'); col.className = 'col';
+  col.innerHTML = `<h2>${v.name}</h2><p>${v.why}</p><div class="frame"><div class="card ${v.id}">${v.html ? v.html() : inner(v.ph).replace('<div style="height:24px"></div>', v.id === 'v2' ? '<div class="rule"></div>' : '<div style="height:24px"></div>')}</div></div>`;
+  col.querySelector('.frame').onclick = e => e.currentTarget.classList.toggle('big');
+  col.querySelector('canvas').dataset.mode = v.mode;
+  row.append(col);
+});
+
+// 照片处理：color=降分辨率；bw/amber/duo=Bayer 抖动成两色像素画
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const TWO = { bw: ['#111111', '#F5F3EC'], amber: ['#0C0A06', '#FFB000'], duo: ['#5E0710', '#F3E6C8'] };
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const img = new Image(); img.src = '/assets/cover-default.jpg';
+img.onload = () => document.querySelectorAll('canvas[data-mode]').forEach(cv => {
+  const W = 600, H = +cv.dataset.h, mode = cv.dataset.mode, s = mode === 'color' ? 3 : 2;
+  const w = Math.floor(W / s), h = Math.floor(H / s);
+  const t = document.createElement('canvas'); t.width = w; t.height = h; const x = t.getContext('2d');
+  const k = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+  x.drawImage(img, (w - img.naturalWidth * k) / 2, (h - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k);
+  if (mode !== 'color') {
+    // Floyd–Steinberg 误差扩散：比网点更细腻，像老式打印机 / 单色显示器
+    const d = x.getImageData(0, 0, w, h), p = d.data, [a, b] = TWO[mode].map(hex);
+    const L = new Float32Array(w * h);
+    for (let i = 0; i < w * h; i++) L[i] = Math.min(1, Math.max(0, ((p[i * 4] * .3 + p[i * 4 + 1] * .59 + p[i * 4 + 2] * .11) / 255 - 0.5) * 1.25 + 0.55));
+    for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
+      const i = yy * w + xx, old = L[i], nv = old > 0.5 ? 1 : 0, e = old - nv;
+      if (xx + 1 < w) L[i + 1] += e * 7 / 16;
+      if (yy + 1 < h) { if (xx > 0) L[i + w - 1] += e * 3 / 16; L[i + w] += e * 5 / 16; if (xx + 1 < w) L[i + w + 1] += e / 16; }
+      const c = nv ? b : a; p[i * 4] = c[0]; p[i * 4 + 1] = c[1]; p[i * 4 + 2] = c[2];
+    }
+    x.putImageData(d, 0, 0);
+  }
+  cv.width = W; cv.height = H; const o = cv.getContext('2d'); o.imageSmoothingEnabled = false; o.drawImage(t, 0, 0, w * s, h * s);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>2026 人生存档</title>
+  <meta name="description" content="用 MOSS-Live 1.1 实时语音，和 AI 认真聊一聊你的 2026，聊完生成一张专属《2026 人生存档卡》。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M1 3h5l1 2h8v9H1z' fill='%23F4D26B' stroke='%23000'/%3E%3Cpath d='M7 8h1v1h1V8h1v2H9v1H8v-1H7z' fill='%23D6455B'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="screen crt" id="screen">
+  <div class="vp" id="vp">
+    <div class="desk" id="desk">
+      <div class="wall"></div>
+
+      <!-- ============ 桌面图标（双击打开；手机上单击） ============ -->
+      <div class="icons">
+        <button class="icon" data-open="w-main"><img src="assets/icon-archive.png" alt="" draggable="false"><span>人生存档</span></button>
+        <button class="icon" data-act="camera"><img src="assets/icon-camera.png" alt="" draggable="false"><span>摄像头</span></button>
+        <button class="icon" data-act="photo"><img src="assets/icon-photos.png" alt="" draggable="false"><span>今年照片</span></button>
+        <button class="icon" data-act="card"><img src="assets/icon-card.png" alt="" draggable="false"><span>我的存档</span></button>
+        <button class="icon" data-open="w-dt"><img src="assets/icon-clock.png" alt="" draggable="false"><span>倒计时</span></button>
+        <button class="icon" data-open="w-help"><img src="assets/icon-note.png" alt="" draggable="false"><span>说明.txt</span></button>
+      </div>
+
+      <!-- ============ 幕 1：开场三连 ============ -->
+      <section class="win dlg" id="w1" data-title="提示" data-x="c-150" data-y="70" style="width:400px">
+        <div class="tb"><i class="ti heart"></i><span class="t">提示</span><button class="x" data-close>×</button></div>
+        <div class="body"><i class="ico info"></i><div><p class="big">你好呀，<span class="js-who">2026 年底的你</span>。</p></div></div>
+        <div class="btns"><button class="b def" data-act="hook-hello">你好呀</button></div>
+      </section>
+      <section class="win dlg" id="w2" data-title="Question.exe" data-x="c-120" data-y="160" style="width:460px">
+        <div class="tb"><i class="ti q"></i><span class="t">Question.exe</span><button class="x" data-close>×</button></div>
+        <div class="body"><i class="ico q"></i><div><p class="big js-hook-q">12 岁以为长大就什么都有了——<br/>现在的你，快乐吗？</p></div></div>
+        <div class="btns"><button class="b def" data-mood="开心">开心(<u>Y</u>)</button><button class="b" data-mood="不开心">不开心(<u>N</u>)</button></div>
+      </section>
+      <section class="win dlg" id="w3" data-title="2026_人生存档" data-x="c-90" data-y="285" style="width:440px">
+        <div class="tb"><i class="ti folder"></i><span class="t">2026_人生存档</span><button class="x" data-close>×</button></div>
+        <div class="body"><i class="ico heart"></i><div><p class="big js-mood-t">没关系，今晚不用假装开心。</p><p class="sub js-mood-s">我们把这一年慢慢聊完，聊完给它存个档。</p></div></div>
+        <div class="btns"><button class="b def" data-act="open-archive">[ 打开 2026 人生存档 ]</button><button class="b" data-act="later">再等等</button></div>
+      </section>
+      <section class="win dlg" id="w-load" data-title="正在打开…" data-x="c-170" data-y="230" style="width:340px">
+        <div class="tb"><span class="t">正在打开…</span></div>
+        <div class="body"><div><p class="sub" style="margin:0">正在打开 2026 人生存档……</p></div></div>
+        <div class="prog js-prog"></div>
+      </section>
+
+      <!-- ============ 幕 2/3：主窗口 ============ -->
+      <section class="win main" id="w-main" data-title="2026 人生存档" data-max="1">
+        <div class="tb"><i class="ti pc"></i><span class="t">MOSS-Live 1.1 — 2026 人生存档</span><button class="x mn" data-min>_</button><button class="x" data-close>×</button></div>
+        <div class="toolbar">
+          <button class="tool preset" data-preset="1" title="慢慢说，我在听"><b>①</b> 倾听</button>
+          <button class="tool preset" data-preset="2" title="一句戳中你心里"><b>②</b> 毒舌</button>
+          <button class="tool preset" data-preset="3" title="给这一年写个总结"><b>③</b> 灵魂</button>
+          <span class="sep"></span>
+          <button class="tool" data-act="camera">📷 摄像头</button>
+          <button class="tool" data-act="photo">🖼 今年照片</button>
+          <label class="tool auto-sw" title="让 MOSS 随聊天深入，自己在倾听 / 毒舌 / 灵魂之间切换"><input type="checkbox" class="js-auto-mode" data-change="toggle-auto" /> 自动切换</label>
+        </div>
+        <div class="paper" data-mode="1">
+          <div class="balloon js-state" data-s="idle">○ 未连接</div>
+          <div class="lines js-lines"><p class="ly cur">点 ① 倾听，<br/>和 MOSS 用语音聊聊你的 2026。</p></div>
+        </div>
+        <div class="statusbar">
+          <button class="b def js-connect" data-act="connect"><i class="led"></i><span class="js-connect-t">开始语音深聊</span></button>
+          <button class="b js-mic" data-act="toggle-mic" disabled>🎙 麦克风</button>
+          <div class="vu"><canvas class="js-wave"></canvas></div>
+        </div>
+      </section>
+
+      <!-- ============ 幕 4：摄像头 / 照片 ============ -->
+      <section class="win vis" id="w-vis" data-title="摄像头" data-x="r-12" data-y="40" style="width:330px">
+        <div class="tb"><i class="ti cam"></i><span class="t js-vis-title">摄像头</span><button class="x" data-act="close-vision">×</button></div>
+        <div class="vf">
+          <video class="js-video" playsinline muted autoplay hidden></video>
+          <img class="js-photo" alt="" hidden />
+          <p class="vf-empty js-vf-empty">打开摄像头举一张今年的照片，<br/>或者选一张照片给 MOSS 看</p>
+          <span class="vf-live"><i></i>LIVE · 2026</span>
+          <span class="vf-eye js-eye" hidden>MOSS 正在看…</span>
+          <div class="vf-flash"></div>
+        </div>
+        <div class="btns left">
+          <button class="b" data-act="camera">打开摄像头</button>
+          <button class="b" data-act="pick-photo">选照片…</button>
+          <button class="b" data-act="snap">定格</button>
+          <button class="b def" data-act="look">让它看看</button>
+        </div>
+        <div class="hintline js-vis-note">照片会成为《2026 人生存档卡》的封面</div>
+      </section>
+
+      <!-- ============ 日期和时间 属性（倒计时） ============ -->
+      <section class="win" id="w-dt" data-title="日期和时间 属性" data-x="r-20" data-y="r-330">
+        <div class="tb"><i class="ti clock"></i><span class="t">日期和时间 属性</span><button class="x" data-close>×</button></div>
+        <div class="dt">
+          <fieldset><legend>日期(D)</legend><div class="js-cal-title">2026 年 12 月</div><div class="cal js-cal"></div></fieldset>
+          <fieldset><legend>时间(T)</legend><svg class="face js-face" viewBox="0 0 120 120" shape-rendering="crispEdges"></svg><div class="field js-dt-time">00:00:00</div></fieldset>
+        </div>
+        <div class="cdline">距离 2027 年还有 <b class="js-days">18</b> 天 <span class="js-precise"></span></div>
+        <div class="btns"><button class="b def" data-close>确定</button></div>
+      </section>
+
+      <!-- ============ 存档卡（图片查看器） ============ -->
+      <section class="win viewer" id="w-card" data-title="2026_人生存档卡.png" data-max="1">
+        <div class="tb"><i class="ti img"></i><span class="t">2026_人生存档卡.png - 图片查看器</span><button class="x" data-act="close-card">×</button></div>
+        <div class="viewer-stage js-card-stage">
+          <div class="card-scale js-card-scale">
+            <!-- 导出区域：720×960 (3:4)，2.5x → 1800×2400 -->
+            <article class="acard js-acard" data-cardtheme="win">
+              <div class="ac-win">
+                <div class="ac-tb"><span>2026_人生存档.txt</span><i>×</i></div>
+                <div class="ac-in">
+                  <div class="ac-hd"><b>2026 人生存档</b><span class="ac-r"><span class="ac-stamp js-ac-stamp">■ 已存档</span>No.<span class="js-ac-no">1214</span></span></div>
+                  <div class="ac-rule"></div>
+                  <div class="ac-ph"><canvas class="js-ac-photo" width="600" height="270"></canvas></div>
+                  <div class="ac-keys js-ac-keys"><span contenteditable="true" spellcheck="false">意外破局</span><span contenteditable="true" spellcheck="false">夺回时间</span><span contenteditable="true" spellcheck="false">向内生长</span></div>
+                  <div class="ac-mod ac-q" data-m="3"><p class="ac-quote js-ac-quote" contenteditable="true" spellcheck="false"></p>
+                    <div class="ac-src">—— <span class="js-ac-author" contenteditable="true" spellcheck="false"></span>《<span class="js-ac-book" contenteditable="true" spellcheck="false"></span>》· 专治：<span class="js-ac-cure" contenteditable="true" spellcheck="false"></span></div></div>
+                  <div class="ac-rows">
+                    <div class="ac-mod" data-m="1"><span class="ac-lb">选择惯性</span><span class="js-ac-pattern" contenteditable="true" spellcheck="false"></span></div>
+                    <div class="ac-mod" data-m="2"><span class="ac-lb">同频的人</span><span><span class="js-ac-figname" contenteditable="true" spellcheck="false"></span>：<span class="js-ac-figstory" contenteditable="true" spellcheck="false"></span></span></div>
+                  </div>
+                  <div class="ac-ft"><span>致 2027：<span class="js-ac-closing" contenteditable="true" spellcheck="false"></span></span><span><span class="js-ac-who" contenteditable="true" spellcheck="false">30 岁的我</span> · <span class="js-ac-date">2026.12.14</span></span></div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+        <div class="caption js-caption" hidden></div>
+        <div class="btns left viewer-btns">
+          <div class="themes js-themes"><span class="hintline">样式：</span><button class="b" data-ct="win">窗口</button><button class="b" data-ct="print">打印纸</button><button class="b" data-ct="dos">DOS</button><button class="b" data-ct="hk">港风</button></div>
+          <span class="hintline">卡片上的字可以直接点击修改</span>
+          <button class="b" data-act="open-report">展开完整报告…</button>
+          <button class="b" data-act="card-photo">换封面…</button>
+          <button class="b" data-act="regen-card">重新生成</button>
+          <button class="b def" data-act="export-card">保存图片(S)</button>
+        </div>
+      </section>
+
+      <!-- ============ 完整报告（记事本） ============ -->
+      <section class="win report" id="w-report" data-title="2026_完整报告.txt" data-x="c-330" data-y="8" style="width:660px">
+        <div class="tb"><i class="ti note"></i><span class="t">2026_完整报告.txt - 记事本</span><button class="x" data-close>×</button></div>
+        <div class="menu-row"><span>文件(F)</span><span>编辑(E)</span><span>格式(O)</span><span>帮助(H)</span></div>
+        <div class="report-body js-report"></div>
+        <div class="btns left"><span class="hintline">每条判断都对应你说过的原话；“我猜”开头的是推测</span><button class="b" data-act="copy-report">复制全文</button><button class="b def" data-close>关闭</button></div>
+      </section>
+
+      <!-- ============ 对话框们 ============ -->
+      <section class="win dlg" id="w-key" data-title="MOSS_API_KEY.cfg" data-x="c-210" data-y="c-150" style="width:420px">
+        <div class="tb"><i class="ti key"></i><span class="t">MOSS_API_KEY.cfg</span><button class="x" data-close>×</button></div>
+        <div class="body"><i class="ico key"></i><div>
+          <p class="big">填入 MOSS API Key，开启语音深聊</p>
+          <p class="sub">没有 Key？<a href="https://platform.moss.cn/" target="_blank" rel="noopener">点击这里</a></p>
+          <input class="field js-key-input" type="password" placeholder="sk-..." autocomplete="off" spellcheck="false" />
+          <label class="chk"><input type="checkbox" class="js-key-remember" checked /> 记在这台电脑的浏览器里</label>
+          <p class="sub fine">Key 只存在这台电脑的浏览器里。</p>
+        </div></div>
+        <div class="btns"><button class="b" data-act="clear-key">清除</button><button class="b" data-close>取消</button><button class="b def" data-act="save-key">连接</button></div>
+      </section>
+
+      <section class="win dlg" id="w-mic" data-title="MOSS-Live 1.1" data-x="c-200" data-y="c-110" style="width:400px">
+        <div class="tb"><i class="ti mic"></i><span class="t">MOSS-Live 1.1</span><button class="x" data-close>×</button></div>
+        <div class="body"><i class="ico mic"></i><div><p class="big">MOSS 想听你说话。</p><p class="sub">要开启麦克风吗？停下来想多久都可以，它会等你；想插嘴随时插。</p></div></div>
+        <div class="btns"><button class="b" data-close>不了</button><button class="b def" data-act="mic-go">开启麦克风</button></div>
+      </section>
+
+      <section class="win dlg" id="w-archive" data-title="Archive.exe" data-x="c-210" data-y="c-110" style="width:420px">
+        <div class="tb"><i class="ti disk"></i><span class="t">Archive.exe</span><button class="x" data-close>×</button></div>
+        <div class="body"><i class="ico disk"></i><div><p class="big">确定要给 2026 存档吗？</p><p class="sub">MOSS 会把今晚聊到的，刻进一张只属于你的光盘。</p></div></div>
+        <div class="btns"><button class="b" data-close>再聊会儿</button><button class="b def" data-act="archive-go">存档</button></div>
+      </section>
+
+      <section class="win" id="w-burn" data-title="正在刻录" data-x="c-300" data-y="c-190" style="width:600px">
+        <div class="tb"><i class="ti disk"></i><span class="t">正在刻录：2026_人生存档</span></div>
+        <div class="burn">
+          <div class="drive"><img class="disc" src="assets/cd-disc.png" alt="" /><img class="drv" src="assets/drive.png" alt="" /></div>
+          <ol class="tracks js-tracks"></ol>
+        </div>
+        <div class="burn-info"><span class="js-burn-status">正在写入……</span><span>写入速度 4x</span></div>
+        <div class="prog js-burn-prog"></div>
+      </section>
+
+      <section class="win dlg" id="w-end" data-title="MOSS-Live 1.1" data-x="c-190" data-y="c-90" style="width:380px">
+        <div class="tb"><i class="ti mic"></i><span class="t">MOSS-Live 1.1</span><button class="x" data-close>×</button></div>
+        <div class="body"><i class="ico warn"></i><div><p class="big">要结束今晚的对话吗？</p><p class="sub">结束后就不能接着刚才往下聊了。</p></div></div>
+        <div class="btns"><button class="b def" data-close>再聊会儿</button><button class="b" data-act="end-go">结束</button></div>
+      </section>
+
+      <section class="win dlg" id="w-msg" data-title="提示" data-x="c-190" data-y="c-90" style="width:380px">
+        <div class="tb"><i class="ti info"></i><span class="t js-msg-title">提示</span><button class="x" data-close>×</button></div>
+        <div class="body"><i class="ico info js-msg-ico"></i><div><p class="big js-msg-big"></p><p class="sub js-msg-sub"></p></div></div>
+        <div class="btns"><button class="b def" data-close>确定</button></div>
+      </section>
+
+      <section class="win dlg" id="w-settings" data-title="设置" data-x="c-210" data-y="c-140" style="width:420px">
+        <div class="tb"><i class="ti gear"></i><span class="t">设置</span><button class="x" data-close>×</button></div>
+        <div class="body"><div style="flex:1">
+          <p class="sub">开场怎么称呼你</p>
+          <div class="row"><input class="field js-who-input" placeholder="2026 年底的你 / 30 岁的我" /><input class="field js-age-input" type="number" min="1" max="120" placeholder="年龄" style="width:80px" /></div>
+          <label class="chk"><input type="checkbox" class="js-auto-look" checked /> 打开摄像头 / 放入照片后，几秒内它没开口就提醒它看</label>
+          <label class="chk"><input type="checkbox" class="js-scan" checked /> 显示器扫描线</label>
+        </div></div>
+        <div class="btns"><button class="b" data-act="replay-hook">重新开机</button><button class="b" data-close>取消</button><button class="b def" data-act="save-settings">确定</button></div>
+      </section>
+
+      <section class="win" id="w-help" data-title="说明.txt - 记事本" data-x="c-260" data-y="c-180" style="width:520px">
+        <div class="tb"><i class="ti note"></i><span class="t">说明.txt - 记事本</span><button class="x" data-close>×</button></div>
+        <div class="notepad">2026 人生存档 · 怎么用
+————————————————
+1. 点 ① 倾听，初次使用要填 MOSS API Key
+   （填 Key 的窗口里有获取入口）。
+2. 直接开口聊。想多久都行，它会静候不抢话；
+   随口“嗯、对”它会接着讲；急着插嘴它会立刻停下。
+3. 聊到一半点 ② 毒舌，它会一句话戳中你心里。
+4. 打开摄像头举一张今年的照片，或直接选一张，
+   它会看着画面主动聊。
+5. 最后点 ③ 灵魂，生成《2026 人生存档卡》和完整报告，
+   一键保存高清图片。
+
+快捷键：1 2 3 切换预设 · 空格 麦克风 · C 摄像头 · P 照片
+隐私：语音和画面只在你和 MOSS 之间实时传输；
+      照片和存档卡只在你自己的浏览器里生成。</div>
+      </section>
+
+      <!-- ============ 开始菜单 ============ -->
+      <div class="startmenu" id="startmenu" hidden>
+        <div class="sm-head"><i class="ti heart"></i><span class="js-who-sm">2026 年底的你</span></div>
+        <div class="sm-list">
+          <button data-preset="1">① 倾听 · 慢慢说，我在听</button>
+          <button data-preset="2">② 毒舌 · 一句戳中你心里</button>
+          <button data-preset="3">③ 灵魂 · 给这一年写个总结</button>
+          <hr/>
+          <button data-act="camera">摄像头</button>
+          <button data-act="photo">今年照片</button>
+          <button data-act="card">我的存档卡</button>
+          <button data-open="w-dt">倒计时</button>
+          <hr/>
+          <button data-open="w-settings">设置…</button>
+          <button data-open="w-key">MOSS API Key…</button>
+          <button data-open="w-help">说明</button>
+        </div>
+        <div class="sm-foot"><button data-act="replay-hook">⏻ 重新开机</button></div>
+      </div>
+
+      <!-- ============ 任务栏 ============ -->
+      <div class="taskbar">
+        <button class="start" data-act="start">▣ 2026</button>
+        <div class="tasks js-tasks"></div>
+        <button class="tray" data-open="w-dt" title="日期和时间"><span class="cd">还剩 <span class="js-days">18</span> 天</span><span class="js-clock">00:00</span></button>
+      </div>
+
+      <div class="balloon-tip js-toast" hidden></div>
+      <div class="drop-mask" hidden><div class="dropbox"><p class="big">松手，把这张 2026 放进存档</p></div></div>
+    </div>
+  </div>
+  <div class="boot"><i></i></div>
+</div>
+
+<input type="file" accept="image/*" class="js-file-main" hidden />
+
+<!-- 导出结果（手机上长按保存） -->
+<div class="export-sheet js-export" hidden>
+  <div class="es-in"><p>已生成 1800×2400 高清图片，没有自动下载的话长按 / 右键保存 ♡</p><img class="js-export-img" alt="2026 人生存档卡" /><button class="b def" data-act="close-export">好的</button></div>
+</div>
+
+<script src="vendor/html2canvas.min.js" defer></script>
+<script src="app.js" type="module"></script>
+</body>
+</html>
