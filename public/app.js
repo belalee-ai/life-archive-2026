@@ -267,7 +267,7 @@ function mouseClick() {
 }
 function bell(f, when, vol, dur = 1.2) { tone(f, dur, 'sine', vol, when); tone(f * 2, dur * 0.4, 'sine', vol * 0.35, when); tone(f * 3, dur * 0.15, 'sine', vol * 0.12, when); }
 const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.7, 1318.5, 1568, 1760, 2093];
-function popBlip(i) { bell(PENTA[Math.min(i, PENTA.length - 1)], 0, 0.09); }
+function popBlip() {} // 大字弹出时不出声：后期按这个节拍自己配音乐
 const dialogDing = () => { bell(1318.5, 0, 0.05, 0.6); bell(987.77, 0.12, 0.05, 0.9); };
 
 function clearGlyphs() { $('.js-glyphs').innerHTML = ''; }
@@ -715,8 +715,9 @@ const audio = {
   nextMeta: null,
 
   async init() {
-    if (this.outCtx) { await this.outCtx.resume(); await this.inCtx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
+    // 分两段初始化：播放端只建一次；麦克风这段如果上次被拒绝，这次允许后可以重新拿，不用刷新页面
+    if (!this.outCtx) {
     this.outCtx = new AC({ sampleRate: 48000, latencyHint: 'interactive' });
     await this.outCtx.audioWorklet.addModule('worklets.js');
     this.player = new AudioWorkletNode(this.outCtx, 'pcm-player', { outputChannelCount: [1] });
@@ -725,6 +726,8 @@ const audio = {
     this.player.connect(this.outAnalyser);
     this.player.connect(this.outCtx.destination);
     this.player.port.onmessage = e => this.onPlayer(e.data);
+    }
+    if (this.inCtx) { await this.outCtx.resume(); await this.inCtx.resume(); return; }
 
     this.mic = await navigator.mediaDevices.getUserMedia({
       audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },

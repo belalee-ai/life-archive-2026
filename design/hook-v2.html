@@ -135,9 +135,7 @@ function keyClick() { const t = ctx().currentTime; hit(t, 0.025, 1800 + Math.ran
 const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.7, 1318.5, 1568, 1760, 2093];
 const FINAL = [261.63, 329.63, 392, 493.88, 523.25];
 function bell(f, t, vol, dur = 1.2, out = master) { osc(f, t, dur, 'sine', vol, out); osc(f * 2, t, dur * 0.4, 'sine', vol * 0.35, out); osc(f * 3, t, dur * 0.15, 'sine', vol * 0.12, out); }
-function popBlip(i, big = false) {
-  bell(PENTA[Math.min(i, PENTA.length - 1)], ctx().currentTime, 0.09);
-}
+function popBlip() {} // 大字弹出时不出声：后期自己配音乐
 function dialogDing() { const t = ctx().currentTime; bell(1318.5, t, 0.05, 0.6); bell(987.77, t + 0.12, 0.05, 0.9); }
 
 /* 没有配乐（后期自己配）。大字按固定节拍弹出：每 0.4 秒一个，等于 150 BPM 的八分音符 / 75 BPM 的半拍，方便剪辑时对拍 */
