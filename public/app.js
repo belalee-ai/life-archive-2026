@@ -2,6 +2,7 @@
 import {
   PRESET1, SCENARIO, OPENING, RESTART1, PRESET2, PRESET3, FORCE_TOOL,
   LOOK_PHOTO, LOOK_CAMERA, PHOTO_OPENING, CARD_TOOL, BELA_CARD, AUTO_RULES, MODE_TOOL,
+  BELA_SCRIPT, BELA_CONTEXT, BELA_LOOK,
 } from './prompts.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -552,6 +553,7 @@ function onEvent(txt) {
     case 'response.audio.started':
       S.thinking = false; S.waitingSince = 0; S.userActiveAt = 0;
       S.lastResponseAt = performance.now();
+      if (E.on && E.belaText && d.run_id === E.run) { const run = E.run; setTimeout(() => { if (E.on && E.run === run && !E.capTarget) captionTo(E.belaText); }, 1200); }
       break;
     case 'response.audio.context':
       audio.expect(d);
@@ -620,8 +622,11 @@ function onReady() {
   if (S.pendingOpening) {
     S.pendingOpening = false;
     // 先放了照片再开聊：把照片一起给 MOSS，开场就接住它
-    const withPhoto = vision.active === 'photo' && vision.sendFrame();
-    respond(OPENING + moodNote() + (withPhoto ? PHOTO_OPENING : ''), false);
+    if (BELA) say(BELA_SCRIPT.q1, false);
+    else {
+      const withPhoto = vision.active === 'photo' && vision.sendFrame();
+      respond(OPENING + moodNote() + (withPhoto ? PHOTO_OPENING : ''), false);
+    }
   }
   if (S.queued) { const q = S.queued; S.queued = null; q(); }
 }
@@ -651,6 +656,10 @@ function notYet(title, what) {
 
 function respond(instructions, interrupt = true) {
   send({ action: 'response.create', response: { instructions, interrupt } });
+}
+// 让 MOSS 一字不差地念一段话（博主实拍用：口播稿里 MOSS 的台词）
+function say(speech, interrupt = true) {
+  send({ action: 'response.create', response: { speech, interrupt } });
 }
 
 /* ---------- 打断 / 附和 / 静候 ---------- */
@@ -894,6 +903,7 @@ function preset(n) {
   ensureMain();
   $('#startmenu').hidden = true;
   thunk();
+  if (BELA && S.phase === 'ready' && (n === 2 || n === 3)) { n === 2 ? belaRoast() : belaSoul(); return; }
   if (n === 3) {
     if (S.phase === 'ready') { if (!spokeEnough()) { notYet('Archive.exe', '③ 灵魂'); return; } openWin('w-archive'); return; }
     if (store.get('card')?.pattern || BELA) { openCard(); return; }
@@ -905,6 +915,32 @@ function preset(n) {
   if (S.phase === 'ready') { respond(n === 2 ? grounded(PRESET2) : spokeEnough() ? grounded(RESTART1) : '我还没回答你。请把刚才的问题换一个更好回答的说法再问一次，一两句就好，不要总结、不要替我回答。', true); return; }
   if (S.phase === 'connecting') return;
   connect({ opening: n === 1 });
+}
+
+/* ======================= 博主实拍台本（?preset=bela） =======================
+   按 2（或点 ②）：页面显示“MOSS 切到 毒舌”，MOSS 一字不差地念口播里的那段毒舌。
+   按 3（或点 ③）：页面显示“MOSS 切到 灵魂”，直接刻光盘 → 弹出预置存档卡 → MOSS 念收尾。
+   开场问题在接通后自动念；看照片那段让 MOSS 自己看画面说（只给了提示）。 */
+function autoFlash(n, name) {
+  setMode(n);
+  flash('look', `↻ MOSS 切到 ${name}`, 3200);
+  tone(660, 0.08, 'square', 0.03); tone(990, 0.12, 'square', 0.03, 0.08);
+}
+function belaRoast() {
+  if (S.mode === 2) return;
+  autoFlash(2, '毒舌');
+  say(BELA_SCRIPT.roast, true);
+}
+function belaSoul() {
+  if (E.on) return;
+  autoFlash(3, '灵魂');
+  fillCard(BELA_CARD);
+  openBurn();
+  eAt(2600, () => finishBurn(BELA_CARD.moments, () => {
+    E.phase = 'speaking'; E.awaitRun = true; E.belaText = BELA_SCRIPT.closing;
+    say(BELA_SCRIPT.closing, true);
+    E.finishT = setTimeout(finishEnding, 40000);
+  }));
 }
 
 /* ======================= 幕 5：把 2026 刻成一张光盘 ======================= */
@@ -948,7 +984,7 @@ function startClosing() {
 function resetEnding() {
   E.timers.forEach(clearTimeout); E.timers = [];
   clearInterval(E.progT); clearInterval(E.capT); clearTimeout(E.finishT);
-  Object.assign(E, { on: false, phase: '', run: null, awaitRun: false, capTarget: '', capShown: 0, capT: null });
+  Object.assign(E, { on: false, phase: '', run: null, awaitRun: false, capTarget: '', capShown: 0, capT: null, belaText: '' });
   spinSound(false);
   const c = $('.js-caption'); c.hidden = true; c.innerHTML = '';
 }
@@ -996,8 +1032,8 @@ function finishBurn(moments, then) {
   eAt(t + 1000, () => { $('#w-burn').classList.add('ejected'); tone(160, 0.08); tone(120, 0.1, 'square', 0.04, 0.12); });
   eAt(t + 1600, () => { closeWin('w-burn'); openCard({ ending: true }); then && eAt(1400, then); });
 }
-function sessionInstructions() { return PRESET1 + (cfg.autoMode ? AUTO_RULES : ''); }
-function sessionTools() { return cfg.autoMode ? [CARD_TOOL, MODE_TOOL] : [CARD_TOOL]; }
+function sessionInstructions() { return BELA ? PRESET1 + BELA_CONTEXT : PRESET1 + (cfg.autoMode ? AUTO_RULES : ''); }
+function sessionTools() { return BELA ? [] : cfg.autoMode ? [CARD_TOOL, MODE_TOOL] : [CARD_TOOL]; }
 function setAutoMode(on) {
   cfg.autoMode = !!on; store.set('autoMode', cfg.autoMode);
   $$('.js-auto-mode').forEach(x => (x.checked = cfg.autoMode));
@@ -1088,7 +1124,7 @@ function rehearseEnding() {
   openBurn();
   eAt(2600, () => finishBurn(BELA_CARD.moments, () => {
     E.phase = 'speaking';
-    const text = '你总在被迫停下的时候，才肯给自己转弯。村上春树 29 岁前也没想过写小说，后来用作息把时间夺了回来。乔布斯说过，只有回头看时，才会明白点点滴滴之间的联系。2026，存好了。';
+    const text = BELA_SCRIPT.closing;
     captionTo(text);
     eAt(text.length * 62 + 900, finishEnding);
   }));
@@ -1287,7 +1323,7 @@ const vision = {
     this.active = 'camera'; this.openedAt = performance.now();
     $('.js-vis-note').textContent = '画面实时给 MOSS 看 · 定格 存成存档卡封面';
     this.startStream();
-    this.scheduleAutoLook(LOOK_CAMERA, 4200);
+    this.scheduleAutoLook(BELA ? BELA_LOOK : LOOK_CAMERA, BELA ? 5500 : 4200);
   },
   closeCamera() {
     if (this.stream) { this.stream.getTracks().forEach(t => t.stop()); this.stream = null; }
@@ -1343,7 +1379,7 @@ const vision = {
     if (S.phase !== 'ready') { showMsg('摄像头', '还没连上 MOSS。', '先点 ① 倾听，再让它看。'); return; }
     if (!this.active) { showMsg('摄像头', '还没有画面。', '先打开摄像头，或者选一张照片。'); return; }
     this.sendFrame();
-    respond(instr || (this.active === 'photo' ? LOOK_PHOTO : LOOK_CAMERA), false);
+    respond(instr || (BELA ? BELA_LOOK : this.active === 'photo' ? LOOK_PHOTO : LOOK_CAMERA), false);
     this.looking = performance.now() + 2500;
     $('.js-eye').hidden = false; setTimeout(() => ($('.js-eye').hidden = true), 3000);
   },
@@ -1442,14 +1478,14 @@ function toggleMic() {
 const demo = {
   on: false, t0: 0,
   script: [
-    [0, () => { setMode(1); upsertUtter('a1', 'ai', '今年有没有哪件事，看着挺顺，其实完全偏离了你原本的计划？', true); }, 'ai', 4200],
-    [4600, () => upsertUtter('u1', 'you', '有……去年腿做完手术我就裸辞了，本来是想去做营养师的，结果……', true), 'you', 3000],
+    [0, () => { setMode(1); upsertUtter('a1', 'ai', BELA_SCRIPT.q1, true); }, 'ai', 4200],
+    [4600, () => upsertUtter('u1', 'you', '有……去年我裸辞了，本来是想当健身教练的，结果……', true), 'you', 3000],
     [7800, () => {}, 'wait', 2900],
-    [10700, () => upsertUtter('u1', 'you', '有……去年腿做完手术我就裸辞了，本来是想去做营养师的，结果阴差阳错变成了 AI 博主。', true), 'you', 2600],
-    [13800, () => { setMode(2); upsertUtter('a2', 'ai', '你裸辞初衷是想慢下来照顾自己，结果却扎进迭代这么快的 AI 赛道——到底是不敢停，还是在回避慢下来？', true); }, 'ai', 2800],
+    [10700, () => upsertUtter('u1', 'you', '有……去年我裸辞了，本来是想当健身教练的，结果阴差阳错变成了 AI 博主。', true), 'you', 2600],
+    [13800, () => { setMode(2); upsertUtter('a2', 'ai', BELA_SCRIPT.roast, true); }, 'ai', 2800],
     [16700, () => {}, 'ack', 1700],
     [18400, () => {}, 'ai', 1400],
-    [19800, () => { upsertUtter('a2', 'ai', '你裸辞初衷是想慢下来照顾自己，结果却扎进迭代这么快的 AI 赛道——', true); upsertUtter('u2', 'you', '不是不是，下半年我反而是靠 AI 拿回了时间自由！', true); }, 'cut', 2400],
+    [19800, () => { upsertUtter('a2', 'ai', '你裸辞初衷是想慢下来照顾自己，先是去健身训练营狂练——', true); upsertUtter('u2', 'you', '不是不是，我不是不敢停……', true); }, 'cut', 2400],
     [22400, () => upsertUtter('a3', 'ai', '嗯，这一点很关键。那我们接着刚才往下捋：你拿回来的时间，现在花在哪里了？', true), 'ai', 4000],
   ],
   start() {
