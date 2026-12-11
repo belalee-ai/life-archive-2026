@@ -1,7 +1,7 @@
 // 《2026 人生存档》主程序 —— 2008 家用蓝窗口桌面 × MOSS-Live 1.1 实时语音 + 主动视觉 + 存档卡
 import {
   PRESET1, SCENARIO, OPENING, RESTART1, PRESET2, PRESET3, FORCE_TOOL,
-  LOOK_PHOTO, LOOK_CAMERA, PHOTO_OPENING, CARD_TOOL, BELA_CARD, AUTO_RULES, MODE_TOOL,
+  LOOK_PHOTO, LOOK_CAMERA, PHOTO_OPENING, CARD_TOOL, BELA_CARD, AUTO_RULES, MODE_TOOL, PHOTO_TOOL,
   BELA_SCRIPT, BELA_CONTEXT,
 } from './prompts.js';
 
@@ -448,7 +448,7 @@ async function connect({ opening = true, resume = false } = {}) {
   S.ws = ws;
   // 断线重连时带上原来的 session_id，MOSS 会接着刚才的对话（记忆和模式都还在）
   const sid = resume ? S.sessionId || null : null;
-  if (!resume) S.sessionId = null;
+  if (!resume) { S.sessionId = null; S.photoAsked = false; }
   ws.onopen = () => send({ action: 'attach_session', session_id: sid });
   ws.onmessage = e => (typeof e.data === 'string' ? onEvent(e.data) : onAudio(e.data));
   ws.onerror = () => log('ws error');
@@ -1058,7 +1058,7 @@ function finishBurn(moments, then) {
   eAt(t + 1600, () => { closeWin('w-burn'); openCard({ ending: true }); then && eAt(1400, then); });
 }
 function sessionInstructions() { return BELA ? PRESET1 + BELA_CONTEXT : PRESET1 + (cfg.autoMode ? AUTO_RULES : ''); }
-function sessionTools() { return BELA ? [] : cfg.autoMode ? [CARD_TOOL, MODE_TOOL] : [CARD_TOOL]; }
+function sessionTools() { return BELA ? [] : cfg.autoMode ? [CARD_TOOL, MODE_TOOL, PHOTO_TOOL] : [CARD_TOOL]; }
 function setAutoMode(on) {
   cfg.autoMode = !!on; store.set('autoMode', cfg.autoMode);
   $$('.js-auto-mode').forEach(x => (x.checked = cfg.autoMode));
@@ -1092,8 +1092,18 @@ function onSwitchMode(d) {
   toolReply(d, { ok: true, mode: '灵魂', note: '页面开始刻录存档，接下来会请你写存档卡' }, false);
   startClosing();
 }
+// MOSS 主动要照片：打开照片窗口，让用户开镜头或选照片（整场一次）
+function onAskPhoto(d) {
+  if (S.photoAsked || vision.active) return toolReply(d, { ok: false, reason: vision.active ? '用户已经在展示画面了，直接看画面聊' : '这场已经要过照片了，继续聊' });
+  S.photoAsked = true;
+  vision.show(); // 只打开窗口（标题“摄像头”），等用户自己点「打开摄像头」或「选照片」
+  flash('look', '📷 MOSS 想看一张你今年的照片', 3200);
+  tone(660, 0.08, 'square', 0.03);
+  toolReply(d, { ok: true, note: '照片窗口已经打开。现在用一句话问用户要一张今年印象最深刻的照片：可以点「打开摄像头」举给你看，也可以点「选照片」。然后安静等用户展示。' });
+}
 function onToolCall(d) {
   if (d.name === 'switch_mode') { onSwitchMode(d); return; }
+  if (d.name === 'ask_photo') { onAskPhoto(d); return; }
   if (d.name !== 'save_archive_card') {
     send({ action: 'conversation.item.create', item: { type: 'function_call_output', call_id: d.call_id, output: JSON.stringify({ error: 'unknown tool' }) } });
     return;
