@@ -919,6 +919,7 @@ function preset(n) {
 
 /* ======================= 博主实拍台本（?preset=bela） =======================
    按 2（或点 ②）：页面显示“MOSS 切到 毒舌”，MOSS 一字不差地念口播里的那段毒舌。
+   按 4：MOSS 念“能给我看一张你今年印象最深刻的照片吗？”，然后按 C 开镜头举照片。
    按 3（或点 ③）：页面显示“MOSS 切到 灵魂”，直接刻光盘 → 弹出预置存档卡 → MOSS 念收尾。
    开场问题在接通后自动念；看照片那段让 MOSS 自己看画面说（只给了提示）。 */
 function autoFlash(n, name) {
@@ -1626,6 +1627,7 @@ window.addEventListener('keydown', e => {
   if (e.key === 'Escape') { const w = topWin(); if (w && w.id !== 'w-main') { w.id === 'w-card' ? closeCard() : closeWin(w); } $('#startmenu').hidden = true; return; }
   if (e.key === 'Enter') { const w = topWin(); const d = w && w.querySelector('.btns .b.def'); if (d && !d.disabled) { e.preventDefault(); d.click(); } return; }
   if ($('#w-card').classList.contains('open') && k === 's') { exportCard(); return; }
+  if (BELA && e.key === '4' && S.phase === 'ready') { say(BELA_SCRIPT.photoAsk, true); return; } // 博主实拍：毒舌之后问要照片
   if (['1', '2', '3'].includes(e.key)) { preset(Number(e.key)); return; }
   if (e.code === 'Space' && S.phase === 'ready') { e.preventDefault(); toggleMic(); return; }
   if (k === 'c') actions.camera();
