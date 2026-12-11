@@ -2,7 +2,7 @@
 import {
   PRESET1, SCENARIO, OPENING, RESTART1, PRESET2, PRESET3, FORCE_TOOL,
   LOOK_PHOTO, LOOK_CAMERA, PHOTO_OPENING, CARD_TOOL, BELA_CARD, AUTO_RULES, MODE_TOOL,
-  BELA_SCRIPT, BELA_CONTEXT, BELA_LOOK,
+  BELA_SCRIPT, BELA_CONTEXT,
 } from './prompts.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -945,7 +945,7 @@ function preset(n) {
    按 2（或点 ②）：页面显示“MOSS 切到 毒舌”，MOSS 一字不差地念口播里的那段毒舌。
    按 4：MOSS 念“能给我看一张你今年印象最深刻的照片吗？”，然后按 C 开镜头举照片。
    按 3（或点 ③）：页面显示“MOSS 切到 灵魂”，直接刻光盘 → 弹出预置存档卡 → MOSS 念收尾。
-   开场问题在接通后自动念；看照片那段让 MOSS 自己看画面说（只给了提示）。 */
+   开场问题在接通后自动念；看照片那段不给任何预设，MOSS 完全看实时画面自己说。 */
 function autoFlash(n, name) {
   setMode(n);
   flash('look', `↻ MOSS 切到 ${name}`, 3200);
@@ -1348,7 +1348,7 @@ const vision = {
     this.active = 'camera'; this.openedAt = performance.now();
     $('.js-vis-note').textContent = '画面实时给 MOSS 看 · 定格 存成存档卡封面';
     this.startStream();
-    this.scheduleAutoLook(BELA ? BELA_LOOK : LOOK_CAMERA, BELA ? 5500 : 4200);
+    this.scheduleAutoLook(LOOK_CAMERA, BELA ? 5500 : 4200); // 博主模式多等 1 秒，留时间举照片
   },
   closeCamera() {
     if (this.stream) { this.stream.getTracks().forEach(t => t.stop()); this.stream = null; }
@@ -1404,7 +1404,7 @@ const vision = {
     if (S.phase !== 'ready') { showMsg('摄像头', '还没连上 MOSS。', '先点 ① 倾听，再让它看。'); return; }
     if (!this.active) { showMsg('摄像头', '还没有画面。', '先打开摄像头，或者选一张照片。'); return; }
     this.sendFrame();
-    respond(instr || (BELA ? BELA_LOOK : this.active === 'photo' ? LOOK_PHOTO : LOOK_CAMERA), false);
+    respond(instr || (this.active === 'photo' ? LOOK_PHOTO : LOOK_CAMERA), false);
     this.looking = performance.now() + 2500;
     $('.js-eye').hidden = false; setTimeout(() => ($('.js-eye').hidden = true), 3000);
   },
