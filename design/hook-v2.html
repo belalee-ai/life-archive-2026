@@ -131,15 +131,12 @@ function mouseClick() {
   hit(t + 0.055, 0.01, 4600, 3, 0.5);
 }
 function keyClick() { const t = ctx().currentTime; hit(t, 0.025, 1800 + Math.random() * 1400, 1.2, 0.35); }
-// 弹窗声：八音盒的“叮”，音高沿着 C 大调五声音阶慢慢往上走；最后一个“我”是一个散开的 Cmaj7 和弦
+// 弹窗声：八音盒的“叮”，音高沿着 C 大调五声音阶慢慢往上走
 const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.7, 1318.5, 1568, 1760, 2093];
 const FINAL = [261.63, 329.63, 392, 493.88, 523.25];
 function bell(f, t, vol, dur = 1.2, out = master) { osc(f, t, dur, 'sine', vol, out); osc(f * 2, t, dur * 0.4, 'sine', vol * 0.35, out); osc(f * 3, t, dur * 0.15, 'sine', vol * 0.12, out); }
 function popBlip(i, big = false) {
-  const t = ctx().currentTime;
-  if (!big) { bell(PENTA[Math.min(i, PENTA.length - 1)], t, 0.09); return; }
-  FINAL.forEach((n, k) => bell(n, t + k * 0.06, 0.07, 2.6));
-  osc(FINAL[0] / 2, t, 2.8, 'triangle', 0.1, master, null, 0.02);
+  bell(PENTA[Math.min(i, PENTA.length - 1)], ctx().currentTime, 0.09);
 }
 function dialogDing() { const t = ctx().currentTime; bell(1318.5, t, 0.05, 0.6); bell(987.77, t + 0.12, 0.05, 0.9); }
 

@@ -251,7 +251,7 @@ function applyWho() {
   $('.js-hook-name').textContent = '给' + hookWho();
   if (!$('.js-ac-who').dataset.edited) $('.js-ac-who').textContent = cfg.who || '2026 年底的我';
 }
-// 声音：真实一点的鼠标“咔哒”、八音盒“叮”、最后“我”的散开和弦
+// 声音：真实一点的鼠标“咔哒”、八音盒“叮”（不加和弦，也不加配乐）
 let hookNoise = null;
 function noiseHit(t, dur, freq, q, vol) {
   const ac = sfxCtx(); if (!ac) return;
@@ -267,11 +267,7 @@ function mouseClick() {
 }
 function bell(f, when, vol, dur = 1.2) { tone(f, dur, 'sine', vol, when); tone(f * 2, dur * 0.4, 'sine', vol * 0.35, when); tone(f * 3, dur * 0.15, 'sine', vol * 0.12, when); }
 const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.7, 1318.5, 1568, 1760, 2093];
-function popBlip(i, big) {
-  if (!big) return bell(PENTA[Math.min(i, PENTA.length - 1)], 0, 0.09);
-  [261.63, 329.63, 392, 493.88, 523.25].forEach((n, k) => bell(n, k * 0.06, 0.07, 2.6));
-  tone(130.81, 2.8, 'triangle', 0.1);
-}
+function popBlip(i) { bell(PENTA[Math.min(i, PENTA.length - 1)], 0, 0.09); }
 const dialogDing = () => { bell(1318.5, 0, 0.05, 0.6); bell(987.77, 0.12, 0.05, 0.9); };
 
 function clearGlyphs() { $('.js-glyphs').innerHTML = ''; }
@@ -320,7 +316,7 @@ function startHook() {
   ROW2.forEach((ch, i) => hookTimers.push(setTimeout(() => {
     const last = i === ROW2.length - 1;
     glyphWin(ch, left2 + i * step2 + rnd(-6, 6), L.y2 + rnd(-10, 10) - (last ? 18 : 0), last ? gsBig : gs, last ? '#D6455B' : '#1E7A2E', last ? wBig : w);
-    popBlip(ROW1.length + i, last);
+    popBlip(ROW1.length + i);
   }, t2 + i * step)));
   hookTimers.push(setTimeout(() => hookDialog('w1'), t2 + (ROW2.length + 3) * step));
 }
