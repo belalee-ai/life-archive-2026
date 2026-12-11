@@ -424,7 +424,7 @@ function send(obj) {
 }
 function sendBin(buf) { if (S.ws && S.ws.readyState === 1 && S.ws.bufferedAmount < 2e6) S.ws.send(buf); }
 
-async function connect({ opening = true } = {}) {
+async function connect({ opening = true, resume = false } = {}) {
   if (S.phase !== 'idle') return;
   const key = store.get('key', '') || S.sessionKey || '';
   if (!key && !serverKey) { S.afterKey = () => connect({ opening }); openKeyModal(); return; }
@@ -446,26 +446,45 @@ async function connect({ opening = true } = {}) {
   try { ws = new WebSocket(wsUrl(), protocols); } catch (e) { fail('连接地址无效'); return; }
   ws.binaryType = 'arraybuffer';
   S.ws = ws;
-  ws.onopen = () => send({ action: 'attach_session', session_id: null });
+  // 断线重连时带上原来的 session_id，MOSS 会接着刚才的对话（记忆和模式都还在）
+  const sid = resume ? S.sessionId || null : null;
+  if (!resume) S.sessionId = null;
+  ws.onopen = () => send({ action: 'attach_session', session_id: sid });
   ws.onmessage = e => (typeof e.data === 'string' ? onEvent(e.data) : onAudio(e.data));
   ws.onerror = () => log('ws error');
   ws.onclose = e => {
     log('ws close', e.code, e.reason);
-    const wasReady = S.phase === 'ready';
+    const wasReady = S.phase === 'ready', wasResuming = S.resuming;
     teardown();
     if (e.code === 4001 || /401|403|auth|key/i.test(e.reason || '')) {
+      S.resuming = false;
       store.del('key'); S.sessionKey = '';
       openKeyModal('MOSS API Key 无效或已过期，请重新填一下');
+    } else if ((wasReady || wasResuming) && autoReconnect()) {
+      // 网络抖动或服务器断开：自动重连，接着聊
     } else if (e.code !== 1000 || !wasReady) {
+      S.resuming = false;
       toast(`连接断开${e.reason ? '：' + e.reason : ''}（${e.code}）`, 5000);
       setChip('err', '⚠ 连接已断开');
     }
   };
 }
 
-function fail(msg) { teardown(); setChip('err', '⚠ ' + msg); showMsg('出错了', msg, '', 'err'); }
+// 通话中意外断开：最多连续重试 3 次（稳定聊过 30 秒后重新计数），重连时带原 session_id
+function autoReconnect() {
+  if (S.readyAt && performance.now() - S.readyAt > 30000) S.reconnTries = 0;
+  if ((S.reconnTries || 0) >= 3 || !S.sessionId) return false;
+  S.reconnTries = (S.reconnTries || 0) + 1;
+  S.resuming = true;
+  toast('网络波动，正在重连，接着刚才聊', 3000);
+  setTimeout(() => { if (S.phase === 'idle' && S.resuming) connect({ opening: false, resume: true }); }, 600 * S.reconnTries);
+  return true;
+}
+
+function fail(msg) { S.resuming = false; teardown(); setChip('err', '⚠ ' + msg); showMsg('出错了', msg, '', 'err'); }
 
 function hangup() {
+  S.resuming = false;
   if (!S.ws) return;
   send({ action: 'session.close' });
   const ws = S.ws;
@@ -492,6 +511,7 @@ function onEvent(txt) {
   if (DEBUG && !/transcript\.updated|audio\.context/.test(a)) log('←', a, d);
   switch (a) {
     case 'session_attached':
+      if (d.session_id) S.sessionId = d.session_id;
       send({
         action: 'session.update',
         session: { instructions: sessionInstructions(), scenario: SCENARIO, reply_language: 'zh', tools: sessionTools() },
@@ -611,8 +631,11 @@ function configureMedia(withVideo) {
 
 function onReady() {
   S.phase = 'ready';
+  S.readyAt = performance.now();
+  const resumed = S.resuming;
+  if (resumed) { S.resuming = false; flash('ack', '✓ 已重连，接着聊', 1800); }
   document.body.classList.remove('busy');
-  S.t0 = performance.now();
+  if (!resumed) S.t0 = performance.now(); // 重连不重置通话计时
   send({ action: 'client_context.update', context: { time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Shanghai' } });
   send({ action: 'mic_state', enabled: S.micOn });
   audio.startMic();
@@ -690,6 +713,7 @@ function userSpeaking(now) {
 function renderState() {
   const now = performance.now();
   if (demo.on) return;
+  if (S.resuming && S.phase !== 'ready') { setChip('idle', '↻ 网络波动，正在重连…'); return; }
   if (S.phase === 'idle') {
     setChip('idle', '○ 未连接'); return;
   }

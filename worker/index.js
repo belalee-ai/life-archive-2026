@@ -1,6 +1,7 @@
 // Cloudflare Worker 版：一键公开部署（静态页面 + MOSS-Live WebSocket 透传，BYOK）
 //   npx wrangler deploy        （在项目根目录执行，读取 wrangler.toml）
 // Key 由粉丝自己在网页里填，经 Sec-WebSocket-Protocol 传到这里，只用于上游握手，不存储。
+// 握手成功后连接直通（语音不经过 Worker 代码），免费版的 CPU 时间限制不会掐断通话。
 
 const UPSTREAM = 'https://api.mosi.cn/v1/realtime';
 const DEFAULT_MODEL = 'moss-live-1.1';
@@ -37,18 +38,14 @@ async function bridge(request, url, env) {
 
   const upRes = await fetch(up.toString(), { headers: { Upgrade: 'websocket', Authorization: `Bearer ${key}` } });
   const upstream = upRes.webSocket;
-  const [client, server] = Object.values(new WebSocketPair());
-  server.accept();
   if (!upstream) {
+    // 握手失败：开一个本地连接，带着原因关掉，让网页能提示“Key 无效”等
+    const [client, server] = Object.values(new WebSocketPair());
+    server.accept();
     server.close(upRes.status === 401 || upRes.status === 403 ? 4001 : 4502, `upstream http ${upRes.status}`);
     return new Response(null, { status: 101, webSocket: client, headers: { 'Sec-WebSocket-Protocol': 'moss-live' } });
   }
-  upstream.accept();
-  const code = c => (c === 1000 || (c >= 3000 && c <= 4999) ? c : 1000);
-  upstream.addEventListener('message', e => { try { server.send(e.data); } catch {} });
-  server.addEventListener('message', e => { try { upstream.send(e.data); } catch {} });
-  upstream.addEventListener('close', e => { try { server.close(code(e.code), (e.reason || '').slice(0, 120)); } catch {} });
-  server.addEventListener('close', () => { try { upstream.close(1000); } catch {} });
-  upstream.addEventListener('error', () => { try { server.close(4502, 'upstream error'); } catch {} });
-  return new Response(null, { status: 101, webSocket: client, headers: { 'Sec-WebSocket-Protocol': 'moss-live' } });
+  // 直通：不 accept、不逐包转发，把上游连接直接交还给浏览器，由 Cloudflare 底层双向接通。
+  // 这样语音数据不经过 JS，不占 Worker 的 CPU 时间，长时间通话不会因免费版 CPU 限制被掐断。
+  return new Response(null, { status: 101, webSocket: upstream, headers: { 'Sec-WebSocket-Protocol': 'moss-live' } });
 }

@@ -31,7 +31,7 @@ Worker 名是 `life2026`（见 `wrangler.toml`），账户子域名是 `belalee`
 
 也可以在 Cloudflare 后台把 Worker 连接到这个 GitHub 仓库，之后每次推送自动部署。
 
-`worker/index.js` 负责静态页面 + WebSocket 透传：浏览器不能在 WebSocket 握手里带 `Authorization` 头，所以由它把用户自己的 Key 放进上游握手头。Key 不落盘、不记录。`server.mjs` 是同样功能的 Node 版本（本地或自己的服务器）。
+`worker/index.js` 负责静态页面 + WebSocket 透传：浏览器不能在 WebSocket 握手里带 `Authorization` 头，所以由它把用户自己的 Key 放进上游握手头。Key 不落盘、不记录。握手成功后连接直通（语音不经过 Worker 代码），免费版的 CPU 时间限制不会掐断长时间通话。通话中意外断线时，网页会自动重连并带上原来的 session_id，MOSS 接着刚才的对话（最多连续重试 3 次）。`server.mjs` 是同样功能的 Node 版本（本地或自己的服务器）。
 
 ## 五幕
 
