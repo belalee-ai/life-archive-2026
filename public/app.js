@@ -268,7 +268,7 @@ function mouseClick() {
 }
 function bell(f, when, vol, dur = 1.2) { tone(f, dur, 'sine', vol, when); tone(f * 2, dur * 0.4, 'sine', vol * 0.35, when); tone(f * 3, dur * 0.15, 'sine', vol * 0.12, when); }
 const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.7, 1318.5, 1568, 1760, 2093];
-function popBlip() {} // 大字弹出时不出声：后期按这个节拍自己配音乐
+function popBlip() { keyClick(); } // 大字一个字一个“嗒”：和对话框打字同一个声音
 const dialogDing = () => { bell(1318.5, 0, 0.05, 0.6); bell(987.77, 0.12, 0.05, 0.9); };
 
 function clearGlyphs() { $('.js-glyphs').innerHTML = ''; }
