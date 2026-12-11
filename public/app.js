@@ -432,7 +432,7 @@ async function connect({ opening = true, resume = false } = {}) {
 
   // 必须在用户手势里初始化音频
   try { await audio.init(); } catch (e) {
-    showMsg('MOSS-Live 1.1', '没拿到麦克风权限。', '请点浏览器地址栏左边的图标，允许这个网页使用麦克风，再点一次“开始语音深聊”。', 'warn');
+    showMsg('语音深聊', '没拿到麦克风权限。', '请点浏览器地址栏左边的图标，允许这个网页使用麦克风，再点一次“开始语音深聊”。', 'warn');
     console.error(e); return;
   }
   S.phase = 'connecting';
@@ -717,7 +717,7 @@ function renderState() {
   if (S.phase === 'idle') {
     setChip('idle', '○ 未连接'); return;
   }
-  if (S.phase === 'connecting') { setChip('idle', '◌ 正在接通 MOSS-Live 1.1…'); return; }
+  if (S.phase === 'connecting') { setChip('idle', '◌ 正在接通…'); return; }
   if (S.flash && now < S.flash.until) { setChip(S.flash.s, S.flash.text); return; }
   S.flash = null;
   const ai = audio.aiPlaying();
