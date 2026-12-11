@@ -4,14 +4,16 @@
    所以字和窗口放大后依然是硬边、一格一格的；窗口“啪”一下出现，没有缓动。
    ========================================================== */
 :root {
-  --px: 'SimSun', 'NSimSun', 'Songti SC', 'STSong', serif;
-  --sans: 'Tahoma', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  /* 全站统一用 Fusion Pixel 像素电脑字体（OFL），加载失败才退回宋体 */
+  --px: 'FusionPixel', 'SimSun', 'NSimSun', 'Songti SC', monospace;
+  --sans: 'FusionPixel', 'SimSun', 'Songti SC', monospace;
   --blue: #0A3FB8;
   --face: #ECE9D8;
   --cur-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='30' viewBox='0 0 11 15' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H7v1h1v1h1v2H8v1H7v-1H6v-2H5v-1H4v1H3v1H2v1H0z' fill='%23000'/%3E%3Cpath d='M1 2h1v1h1v1h1v1h1v1h1v1h1v1h1v1H6v1h1v1h1v1H7v-2H6v-1H5V9H4v1H3v1H2v1H1z' fill='%23fff'/%3E%3C/svg%3E") 1 1, default;
   --cur-hand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='28' viewBox='0 0 13 14' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h2v5h1V4h2v1h1v1h1v1h1v5h-1v2H4v-1H3v-1H2V9H1V7h1V6h2z' fill='%23000'/%3E%3Cpath d='M5 1v6h1V5h1v2h1V6h1v1h1V8h1v4h-1v1H5v-1H4v-1H3V9H2V8h1v1h1V1z' fill='%23fff'/%3E%3C/svg%3E") 7 1, pointer;
   --cur-wait: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='30' viewBox='0 0 11 15' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h11v2H10v2H9v2H8v1H7v1h1v1h1v2h1v2h1v2H0v-2h1v-2h1V9h1V8h1V7H3V6H2V4H1V2H0z' fill='%23000'/%3E%3Cpath d='M1 1h9v1H9v2H8v2H7v1H6v1h1v1h1v2h1v2H2v-2h1V9h1V8h1V7H4V6H3V4H2V2H1z' fill='%23fff'/%3E%3Cpath d='M3 3h5v1H7v1H4V4H3zM4 11h3v1h1v1H3v-1h1z' fill='%23C9A44C'/%3E%3C/svg%3E") 5 7, wait;
 }
+@font-face { font-family: 'FusionPixel'; src: url(fonts/fusion-pixel.woff2) format('woff2'); font-display: block; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
 body { cursor: var(--cur-arrow); }
@@ -47,7 +49,7 @@ button, a, label, input[type="checkbox"] { cursor: var(--cur-hand); }
 /* ---------- 窗口 ---------- */
 .win { position: absolute; display: none; background: var(--face); border: 3px solid var(--blue); border-top: 0; border-radius: 8px 8px 0 0; box-shadow: 2px 2px 0 rgba(0,0,0,.35); }
 .win.open { display: flex; flex-direction: column; }
-.tb { height: 30px; flex-shrink: 0; display: flex; align-items: center; gap: 6px; padding: 0 4px 0 8px; margin: 0 -3px; border-radius: 7px 7px 0 0; color: #fff; font: bold 14px var(--sans); text-shadow: 1px 1px 0 #0B2C7A; user-select: none; touch-action: none;
+.tb { height: 30px; flex-shrink: 0; display: flex; align-items: center; gap: 6px; padding: 0 4px 0 8px; margin: 0 -3px; border-radius: 7px 7px 0 0; color: #fff; font: 14px var(--sans); text-shadow: 1px 1px 0 #0B2C7A; user-select: none; touch-action: none;
   background: linear-gradient(180deg, #3D8DF5 0%, #0A5BE0 12%, #0751D9 50%, #0446C4 88%, #0A3FB8 100%); }
 .win.inactive .tb { background: linear-gradient(180deg, #9DB9EB, #7A9BDD); }
 .win.inactive { border-color: #7A9BDD; }
@@ -172,7 +174,7 @@ legend { color: #0046D5; padding: 0 3px; }
 
 /* ---------- 开始菜单 ---------- */
 .startmenu { position: absolute; left: 0; bottom: 32px; z-index: 800; width: 250px; background: #fff; border: 2px solid #0A3FB8; border-radius: 8px 8px 0 0; box-shadow: 2px 2px 0 rgba(0,0,0,.35); overflow: hidden; }
-.sm-head { height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 12px; color: #fff; font: bold 15px var(--sans); background: linear-gradient(180deg, #3D8DF5, #0751D9); text-shadow: 1px 1px 0 #0B2C7A; }
+.sm-head { height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 12px; color: #fff; font: 15px var(--sans); background: linear-gradient(180deg, #3D8DF5, #0751D9); text-shadow: 1px 1px 0 #0B2C7A; }
 .sm-head .ti { width: 26px; height: 26px; }
 .sm-list { padding: 4px 0; }
 .sm-list button { display: block; width: 100%; text-align: left; padding: 7px 16px; background: none; border: 0; font: 14px var(--px); color: #000; }
@@ -183,7 +185,7 @@ legend { color: #0046D5; padding: 0 3px; }
 
 /* ---------- 任务栏 ---------- */
 .taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: 32px; z-index: 700; display: flex; align-items: center; gap: 4px; background: linear-gradient(180deg, #3D8DF5, #245EDB 10%, #1F4FC2 90%, #183E99); }
-.start { height: 32px; padding: 0 16px 0 10px; border: 0; border-radius: 0 12px 12px 0; color: #fff; font: italic bold 16px Arial, var(--px); text-shadow: 1px 1px 0 #1C4F1C; background: linear-gradient(180deg, #5EB95E, #3C9A3C 50%, #2E7F2E); }
+.start { height: 32px; padding: 0 16px 0 10px; border: 0; border-radius: 0 12px 12px 0; color: #fff; font: italic 16px var(--px); text-shadow: 1px 1px 0 #1C4F1C; background: linear-gradient(180deg, #5EB95E, #3C9A3C 50%, #2E7F2E); }
 .start.on { background: linear-gradient(180deg, #2E7F2E, #3C9A3C); }
 .tasks { flex: 1; min-width: 0; display: flex; gap: 3px; overflow: hidden; }
 .task { height: 26px; max-width: 170px; min-width: 0; padding: 0 9px; color: #fff; font: 13px var(--px); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #3C81F3; border: 1px solid #1D4CB0; border-radius: 3px; }
@@ -208,7 +210,6 @@ legend { color: #0046D5; padding: 0 3px; }
 .es-in img { width: 100%; display: block; margin: 8px 0; border: 1px solid #000; }
 
 /* ---------- 存档卡本体（720×960，导出用）：四种极简样式，电脑点阵字，单列结构 ---------- */
-@font-face { font-family: 'FusionPixel'; src: url(fonts/fusion-pixel.woff2) format('woff2'); font-display: swap; }
 .acard { --k: 1; position: relative; width: 720px; height: 960px; overflow: hidden; transform-origin: 0 0;
   font-family: 'FusionPixel', 'SimSun', monospace; -webkit-font-smoothing: none; display: flex; flex-direction: column; }
 .acard .ac-win { flex: 1; display: flex; flex-direction: column; }
@@ -328,3 +329,16 @@ legend { color: #0046D5; padding: 0 3px; }
 .auto-sw { gap: 6px; font-size: 14px; margin-left: auto; }
 .auto-sw input { margin: 0; }
 .portrait .auto-sw { margin-left: 0; }
+
+/* ---------- 开场：桌面正中的文件 + 大字窗口 + 打字对话框 ---------- */
+.icon.hookfile { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); width: 104px; }
+.icon.hookfile img { width: 48px; height: 48px; }
+.glyphs { position: absolute; inset: 0; pointer-events: none; }
+.glyphs .win { pointer-events: auto; }
+.win.glyph .tb { height: 26px; font-size: 12px; }
+.win.glyph .tb .x { width: 20px; height: 20px; font-size: 12px; }
+.win.glyph .g { display: grid; place-items: center; margin: 6px; padding: 6px 0 4px; background: #fff; border: 1px solid #7F9DB9; font: var(--gs)/1 var(--px); color: var(--gc); }
+.hookdlg .big { font-size: 24px; line-height: 36px; min-height: 36px; white-space: pre-wrap; }
+.hookdlg .body { padding: 18px 18px 10px; }
+.hookdlg .btns.wait .b { visibility: hidden; }
+.b.wide { font-size: 18px; height: 40px; padding: 0 16px; }

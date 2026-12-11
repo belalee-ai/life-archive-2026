@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>开场小样 · 终于见到你了</title>
+<style>
+@font-face { font-family: 'FusionPixel'; src: url(/fonts/fusion-pixel.woff2) format('woff2'); font-display: block; }
+:root {
+  --f: 'FusionPixel', monospace;
+  --blue: #0A3FB8; --face: #ECE9D8;
+  --cur-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='30' viewBox='0 0 11 15' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H7v1h1v1h1v2H8v1H7v-1H6v-2H5v-1H4v1H3v1H2v1H0z' fill='%23000'/%3E%3Cpath d='M1 2h1v1h1v1h1v1h1v1h1v1h1v1h1v1H6v1h1v1h1v1H7v-2H6v-1H5V9H4v1H3v1H2v1H1z' fill='%23fff'/%3E%3C/svg%3E") 1 1, default;
+  --cur-hand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='28' viewBox='0 0 13 14' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h2v5h1V4h2v1h1v1h1v1h1v5h-1v2H4v-1H3v-1H2V9H1V7h1V6h2z' fill='%23000'/%3E%3Cpath d='M5 1v6h1V5h1v2h1V6h1v1h1V8h1v4h-1v1H5v-1H4v-1H3V9H2V8h1v1h1V1z' fill='%23fff'/%3E%3C/svg%3E") 7 1, pointer;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+body { cursor: var(--cur-arrow); -webkit-font-smoothing: none; font-family: var(--f); }
+button { cursor: var(--cur-hand); font-family: var(--f); }
+.screen { position: fixed; inset: 0; overflow: hidden; }
+.vp { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.wall { position: absolute; inset: 0 0 32px 0; background: url(/assets/wallpaper-meadow.jpg) center 62%/cover no-repeat, #3F7FD9; }
+.crt { position: absolute; inset: 0; pointer-events: none; z-index: 900; background: radial-gradient(ellipse at 50% 45%, transparent 70%, rgba(0,0,0,.25) 100%); }
+
+/* 桌面图标 */
+.icon { position: absolute; width: 96px; display: grid; justify-items: center; gap: 4px; background: none; border: 0; padding: 2px; color: #fff; font-size: 12px; line-height: 16px; }
+.icon img { width: 48px; height: 48px; image-rendering: pixelated; pointer-events: none; }
+.icon span { padding: 1px 3px; text-shadow: 1px 1px 0 #000; }
+.icon.sel span { background: #0B3AA8; outline: 1px dotted #fff; text-shadow: none; }
+.icon.sel img { filter: brightness(.75) sepia(.4) hue-rotate(180deg) saturate(2); }
+
+/* 窗口 */
+.win { position: absolute; background: var(--face); border: 3px solid var(--blue); border-top: 0; border-radius: 8px 8px 0 0; box-shadow: 2px 2px 0 rgba(0,0,0,.35); display: flex; flex-direction: column; }
+.win.inactive { border-color: #7A9BDD; }
+.tb { height: 26px; flex-shrink: 0; display: flex; align-items: center; gap: 6px; padding: 0 3px 0 6px; margin: 0 -3px; border-radius: 7px 7px 0 0; color: #fff; font-size: 12px; text-shadow: 1px 1px 0 #0B2C7A; user-select: none;
+  background: linear-gradient(180deg, #3D8DF5 0%, #0A5BE0 12%, #0751D9 50%, #0446C4 88%, #0A3FB8 100%); }
+.win.inactive .tb { background: linear-gradient(180deg, #9DB9EB, #7A9BDD); }
+.tb .t { flex: 1; white-space: nowrap; overflow: hidden; }
+.x { width: 20px; height: 20px; border: 1px solid #fff; border-radius: 3px; background: linear-gradient(180deg, #E8826A, #C8411F); color: #fff; font-size: 12px; line-height: 1; padding: 0; }
+
+/* 大字窗口 */
+.glyph .g { display: grid; place-items: center; background: #fff; margin: 6px; border: 1px solid #7F9DB9; font-size: var(--gs); line-height: 1; padding: 6px 0 4px; color: var(--c); }
+
+/* 对话框 */
+.dlg { width: 384px; }
+.dlg .body { display: flex; gap: 14px; padding: 18px 18px 10px; align-items: flex-start; }
+.dlg .ico { width: 36px; height: 36px; flex-shrink: 0; image-rendering: pixelated; }
+.dlg p { margin: 0; font-size: 24px; line-height: 36px; min-height: 36px; white-space: pre-wrap; }
+.btns { display: flex; justify-content: center; gap: 10px; padding: 6px 16px 14px; }
+.b { min-width: 96px; height: 32px; padding: 0 12px; font-size: 12px; color: #000; background: linear-gradient(180deg, #FFFFFF, #ECEBE6 85%, #D6D0C5); border: 1px solid #003C74; border-radius: 3px; }
+.b.def { box-shadow: inset 0 0 0 2px #7DA2CE; }
+.b:hover { box-shadow: inset 0 0 0 2px #F5B342; }
+.b:active { background: #E3E2DA; }
+.b.wide { font-size: 24px; height: 44px; padding: 0 18px; }
+.btns.wait .b { visibility: hidden; }
+
+/* 任务栏 */
+.task { position: absolute; left: 0; right: 0; bottom: 0; height: 32px; display: flex; align-items: center; background: linear-gradient(180deg, #3F8CF3 0%, #245EDB 10%, #2257D5 90%, #1941A5 100%); z-index: 800; }
+.start { height: 32px; padding: 0 16px 0 10px; border: 0; border-radius: 0 12px 12px 0; color: #fff; font-size: 12px; font-style: italic; text-shadow: 1px 1px 0 #1A5E1A; background: linear-gradient(180deg, #5EBB5E, #3C9A3C 50%, #2F8A2F); }
+.tray { margin-left: auto; height: 100%; display: flex; align-items: center; gap: 10px; padding: 0 12px; color: #fff; font-size: 12px; background: linear-gradient(180deg, #1D9BEE, #1280D7); border-left: 1px solid #0F5EB4; }
+.tray button { background: none; border: 0; color: #fff; font-size: 12px; padding: 0 2px; }
+</style>
+</head>
+<body>
+<div class="screen"><div class="vp" id="vp">
+  <div class="wall"></div>
+  <button class="icon" id="file"><img src="/assets/icon-note.png" alt=""><span>给30岁的我</span></button>
+  <div id="layer"></div>
+  <div class="task">
+    <button class="start">开始</button>
+    <div class="tray">
+      <button id="replay" title="重播">↻</button>
+      <span id="clock">21:30</span>
+    </div>
+  </div>
+  <div class="crt"></div>
+</div></div>
+
+<script>
+/* ============ 逻辑像素排版，等比放大 ============ */
+const vp = document.getElementById('vp'), layer = document.getElementById('layer');
+let W = 960, H = 640, portrait = false;
+function fit() {
+  const sw = innerWidth, sh = innerHeight;
+  portrait = sh > sw;
+  W = portrait ? 420 : Math.max(900, Math.round(640 * sw / sh));
+  H = Math.round(W * sh / sw);
+  const k = sw / W;
+  vp.style.width = W + 'px'; vp.style.height = H + 'px'; vp.style.transform = `scale(${k})`;
+  const f = document.getElementById('file');
+  f.style.left = Math.round(W / 2 - 48) + 'px'; f.style.top = Math.round((H - 32) * 0.42 - 40) + 'px';
+}
+addEventListener('resize', fit); fit();
+const clockEl = document.getElementById('clock');
+function tick() { const d = new Date(); clockEl.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+tick(); setInterval(tick, 10000);
+
+/* ============ 声音：全部用代码合成 ============ */
+let ac = null, master = null;
+function ctx() {
+  if (!ac) {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    master = ac.createGain(); master.gain.value = 0.9; master.connect(ac.destination);
+  }
+  if (ac.state === 'suspended') ac.resume();
+  return ac;
+}
+let noise = null;
+function noiseBuf() {
+  if (!noise) { noise = ac.createBuffer(1, ac.sampleRate * 0.25, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  return noise;
+}
+function osc(freq, t, dur, type, vol, out = master, slideTo, attack = 0.005, vib = 0) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  if (vib) { const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = 5; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(freq * vib, t + dur * 0.5); l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + dur + 0.03); }
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(out); o.start(t); o.stop(t + dur + 0.03);
+}
+function hit(t, dur, freq, q, vol, out = master, type = 'bandpass') {
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = noiseBuf(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f).connect(g).connect(out); s.start(t); s.stop(t + dur + 0.02);
+}
+// 真实一点的鼠标“咔哒”：按下 + 弹起两段短噪声，加一点塑料壳的低频
+function mouseClick() {
+  const t = ctx().currentTime;
+  hit(t, 0.012, 3800, 2.5, 0.9); osc(180, t, 0.03, 'sine', 0.25);
+  hit(t + 0.055, 0.01, 4600, 3, 0.5);
+}
+function keyClick() { const t = ctx().currentTime; hit(t, 0.025, 1800 + Math.random() * 1400, 1.2, 0.35); }
+// 弹窗声：八音盒的“叮”，音高沿着 C 大调五声音阶慢慢往上走；最后一个“我”是一个散开的 Cmaj7 和弦
+const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.7, 1318.5, 1568, 1760, 2093];
+const FINAL = [261.63, 329.63, 392, 493.88, 523.25];
+function bell(f, t, vol, dur = 1.2, out = master) { osc(f, t, dur, 'sine', vol, out); osc(f * 2, t, dur * 0.4, 'sine', vol * 0.35, out); osc(f * 3, t, dur * 0.15, 'sine', vol * 0.12, out); }
+function popBlip(i, big = false) {
+  const t = ctx().currentTime;
+  if (!big) { bell(PENTA[Math.min(i, PENTA.length - 1)], t, 0.09); return; }
+  FINAL.forEach((n, k) => bell(n, t + k * 0.06, 0.07, 2.6));
+  osc(FINAL[0] / 2, t, 2.8, 'triangle', 0.1, master, null, 0.02);
+}
+function dialogDing() { const t = ctx().currentTime; bell(1318.5, t, 0.05, 0.6); bell(987.77, t + 0.12, 0.05, 0.9); }
+
+/* 没有配乐（后期自己配）。大字按固定节拍弹出：每 0.4 秒一个，等于 150 BPM 的八分音符 / 75 BPM 的半拍，方便剪辑时对拍 */
+const STEP = 0.4;
+
+/* ============ 窗口 ============ */
+let z = 10;
+function winEl(cls, title, w) {
+  const el = document.createElement('section');
+  el.className = 'win ' + cls; if (w) el.style.width = w + 'px';
+  el.innerHTML = `<div class="tb"><span class="t">${title}</span><button class="x" tabindex="-1">×</button></div>`;
+  el.style.zIndex = ++z;
+  layer.querySelectorAll('.win').forEach(o => o.classList.add('inactive'));
+  el.addEventListener('pointerdown', () => { el.style.zIndex = ++z; layer.querySelectorAll('.win').forEach(o => o.classList.toggle('inactive', o !== el)); });
+  el.querySelector('.x').onclick = () => el.remove();
+  layer.append(el);
+  return el;
+}
+
+// 年龄：链接 ?age=25 或网页设置里填的；没填（或小于 16）就用“长大的我”，谁都能用
+const AGE = (n => n >= 16 && n <= 99 ? n : 0)(Number(new URLSearchParams(location.search).get('age')) || 0);
+const WHO = AGE ? AGE + '岁的我' : '长大的我';
+const ROW1 = ['终', '于', '见', '到', '你', '了'];
+const ROW2 = AGE ? [...String(AGE), '岁', '的', '我'] : ['长', '大', '的', '我'];
+document.querySelector('#file span').textContent = '给' + WHO;
+const rnd = (a, b) => a + Math.random() * (b - a);
+function glyphWin(ch, x, y, size, color, w) {
+  const el = winEl('glyph', '给' + WHO, w);
+  el.style.setProperty('--gs', size + 'px'); el.style.setProperty('--c', color);
+  el.insertAdjacentHTML('beforeend', `<div class="g">${ch}</div>`);
+  el.style.left = Math.round(x) + 'px'; el.style.top = Math.round(y) + 'px';
+}
+
+let timers = [], running = false;
+const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+function reset() {
+  timers.forEach(clearTimeout); timers = [];
+  layer.innerHTML = ''; running = false;
+  document.getElementById('file').classList.remove('sel');
+}
+
+function play() {
+  if (running) return; running = true;
+  const a = ctx();
+  // 双击后停约 0.85 秒（后期配乐可以从这里进），再开始弹第一个字
+  const t0 = a.currentTime + 0.85;
+  const ms = Math.round((t0 - a.currentTime) * 1000);
+  const P = portrait;
+  const gs = P ? 48 : 96, w = P ? 78 : 140, wBig = P ? 104 : 180, gsBig = P ? 72 : 132;
+  const span = W - (P ? 16 : 80);
+  const left = (W - span) / 2;
+  const top = P ? H * 0.1 : Math.max(50, (H - 32 - 560) / 2);
+  const y1 = top, y2 = top + (P ? 118 : 190);
+  const step1 = (span - w) / (ROW1.length - 1);
+  ROW1.forEach((ch, i) => later(ms + i * STEP * 1000, () => {
+    glyphWin(ch, left + i * step1 + rnd(-6, 6), y1 + rnd(-10, 10), gs, '#0A3FB8', w);
+    popBlip(i);
+  }));
+  // 停一拍，再叫出“30岁的我”
+  const start2 = ms + (ROW1.length + 2) * STEP * 1000;
+  const span2 = span * 0.82, left2 = (W - span2) / 2;
+  const step2 = (span2 - wBig) / (ROW2.length - 1);
+  ROW2.forEach((ch, i) => later(start2 + i * STEP * 1000, () => {
+    const last = i === ROW2.length - 1;
+    glyphWin(ch, left2 + i * step2 + rnd(-6, 6), y2 + rnd(-10, 10) - (last ? 18 : 0),
+      last ? gsBig : gs, last ? '#D6455B' : '#1E7A2E', last ? wBig : w);
+    popBlip(ROW1.length + i, last);
+  }));
+  // 让“我”停留两拍，再出现第一张对话框
+  later(start2 + (ROW2.length + 3) * STEP * 1000, step1Dialog);
+}
+
+/* ============ 对话：12 岁的口吻 ============ */
+const ICON_INFO = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h6v1h1v1h1v1h1v6h-1v1h-1v1H9v1H3v-1H2v-1H1V9H0V3h1V2h1V1h1z' fill='%231F5FD6'/%3E%3Cpath d='M5 2h2v2H5zM5 5h2v5H5z' fill='%23fff'/%3E%3C/svg%3E";
+const ICON_Q = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h6v1h1v1h1v1h1v6h-1v1h-1v1H9v1H3v-1H2v-1H1V9H0V3h1V2h1V1h1z' fill='%231F5FD6'/%3E%3Cpath d='M4 2h4v1h1v2H8v1H7v1H5V5h1V4h1V3H5v1H4zM5 8h2v2H5z' fill='%23fff'/%3E%3C/svg%3E";
+let dlgN = 0;
+function dialog(title, icon, text, buttons, { wide = false } = {}) {
+  const el = winEl('dlg', title);
+  el.insertAdjacentHTML('beforeend', `<div class="body"><img class="ico" src="${icon}" alt=""><div><p></p></div></div><div class="btns wait"></div>`);
+  const bx = el.querySelector('.btns');
+  buttons.forEach(([label, fn, def]) => {
+    const b = document.createElement('button');
+    b.className = 'b' + (def ? ' def' : '') + (wide ? ' wide' : '');
+    b.textContent = label;
+    b.onclick = () => { mouseClick(); fn(); };
+    bx.append(b);
+  });
+  const dw = Math.min(el.offsetWidth || 384, W - 16);
+  el.style.width = dw + 'px';
+  // 对话框避开红色的“我”：竖屏放到第二排下面，横屏往左偏
+  const baseY = portrait ? H * 0.1 + 118 + 110 : Math.max(50, (H - 32 - 560) / 2) + 250;
+  const cx = portrait ? (W - dw) / 2 : W * 0.4 - dw / 2;
+  el.style.left = Math.round(Math.min(W - el.offsetWidth - 4, Math.max(4, cx + dlgN * (portrait ? 6 : 16) - 16))) + 'px';
+  el.style.top = Math.round(baseY + dlgN * 22) + 'px';
+  dlgN++;
+  dialogDing();
+  // 一个字一个字打出来
+  const p = el.querySelector('p'); let i = 0;
+  const typer = setInterval(() => {
+    if (i >= text.length) { clearInterval(typer); bx.classList.remove('wait'); return; }
+    const ch = text[i++]; p.textContent += ch;
+    if (!/[，。、？！\s…]/.test(ch)) keyClick();
+  }, 85);
+  timers.push(typer);
+  return el;
+}
+function step1Dialog() {
+  dlgN = 0;
+  dialog('提示', ICON_INFO, '我是 12 岁的你。\n那时候以为，\n' + (AGE ? AGE + ' 岁' : '长大了') + '什么都有了。', [['确定', step2Dialog, true]]);
+}
+function step2Dialog() {
+  dialog('Question.exe', ICON_Q, '所以，现在的你，\n快乐吗？', [
+    ['开心(Y)', () => step3Dialog(true)],
+    ['不太开心(N)', () => step3Dialog(false), true],
+  ]);
+}
+function step3Dialog(happy) {
+  const text = happy ? '真的吗？\n那我要听听，\n是什么让你开心的。' : '没关系。\n在我面前，\n不用假装。';
+  dialog('12岁的我', ICON_INFO, text, [['嗯', step4Dialog, true]]);
+}
+function step4Dialog() {
+  dialog('2026_人生存档', ICON_INFO, '这一年，\n我们一起把它存个档吧。', [['打开 2026 人生存档', () => {}, true]], { wide: true });
+}
+
+/* ============ 双击文件开始（触屏两下也算） ============ */
+const file = document.getElementById('file');
+let lastDown = 0;
+file.addEventListener('pointerdown', e => {
+  e.stopPropagation(); mouseClick();
+  file.classList.add('sel');
+  const now = performance.now();
+  if (now - lastDown < 450) { lastDown = 0; play(); } else lastDown = now;
+});
+document.querySelector('.wall').addEventListener('pointerdown', () => file.classList.remove('sel'));
+document.getElementById('replay').onclick = () => { reset(); };
+addEventListener('keydown', e => {
+  if (e.key === 'r' || e.key === 'R') reset();
+  if (e.key === 'Enter') { const d = [...layer.querySelectorAll('.dlg')].pop(); const b = d && !d.querySelector('.btns.wait') && d.querySelector('.b.def'); if (b) b.click(); }
+});
+</script>
+</body>
+</html>

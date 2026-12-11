@@ -101,14 +101,21 @@ function place(w, refit) {
     Object.assign(w.style, { left: Math.round((V.W - width) / 2) + 'px', top: (V.portrait ? 0 : 8) + 'px', width: width + 'px', height: height + 'px' });
     return;
   }
+  if (w.dataset.hook != null) {
+    const n = +w.dataset.hook, L = hookLayout(), dw = Math.min(V.W - 12, w.offsetWidth || 384);
+    w.style.width = dw + 'px';
+    const cx = L.P ? (V.W - dw) / 2 : V.W * 0.4 - dw / 2;
+    w.style.left = Math.round(Math.min(V.W - dw - 4, Math.max(4, cx + n * (L.P ? 6 : 16) - 16))) + 'px';
+    w.style.top = Math.round(Math.min(V.H - taskH - w.offsetHeight - 4, L.dlgY + n * 22)) + 'px';
+    return;
+  }
   if (V.portrait) {
     const width = Math.min(V.W - 12, w.offsetWidth || 400);
     w.style.width = width + 'px';
     w.style.left = Math.round((V.W - width) / 2) + 'px';
     const h = w.offsetHeight;
     // 开场三连：第一个靠上、第三个贴着任务栏，第二个在中间，保证三个叠起来都能看见、按钮不被挡
-    const stack = { w1: 40, w3: V.H - taskH - h - 8, w2: Math.round((40 + V.H - taskH - 190) / 2) - 10 };
-    const y = id === 'w-vis' ? V.H - taskH - h - 6 : stack[id] ?? Math.round((V.H - taskH - h) / 2);
+    const y = id === 'w-vis' ? V.H - taskH - h - 6 : Math.round((V.H - taskH - h) / 2);
     w.style.top = Math.max(4, y) + 'px';
     return;
   }
@@ -149,7 +156,7 @@ function focusWin(w) {
 }
 function renderTasks() {
   const top = topWin();
-  const open = $$('.win.open').filter(w => w.id !== 'w-load' && w.id !== 'w-printing');
+  const open = $$('.win.open').filter(w => w.id !== 'w-load' && w.id !== 'w-printing' && !w.classList.contains('glyph'));
   $('.js-tasks').innerHTML = open.map(w =>
     `<button class="task ${w === top ? 'on' : ''}" data-task="${w.id}">${w.dataset.title || ''}</button>`).join('');
 }
@@ -229,41 +236,133 @@ function tickClock() {
   }
 }
 
-/* ======================= 幕 1：开机 + 开场三连 ======================= */
+/* ======================= 幕 1：开机 + 开场 =======================
+   安静的桌面，正中一个文件「给 X 岁的我」。双击后停 0.85 秒，
+   「终 于 见 到 你 了」一个字一个窗口踩着节拍弹出，停两格，再弹「X 岁 的 我」（最后一个“我”大一号、红色）。
+   然后四个对话框一个接一个叠上来，字一个一个打出来：12 岁的你 → 快乐吗 → 接住你 → 打开存档。
+   没有配乐（后期自己配）：每 0.4 秒一个字 = 150 BPM 的八分音符，方便剪辑对拍。 */
+const HOOK_STEP = 0.4;
 let hookTimers = [];
+const hookAge = () => (cfg.age >= 16 && cfg.age <= 99 ? cfg.age : 0);
+const hookWho = () => (hookAge() ? hookAge() + '岁的我' : '长大的我');
 function applyWho() {
   const who = cfg.who || '2026 年底的你';
-  $$('.js-who').forEach(e => (e.textContent = who));
   $('.js-who-sm').textContent = who;
-  $('.js-hook-q').innerHTML = cfg.age
-    ? `12 岁以为 ${cfg.age} 岁什么都有了——<br/>现在的你，快乐吗？`
-    : '12 岁以为长大就什么都有了——<br/>现在的你，快乐吗？';
+  $('.js-hook-name').textContent = '给' + hookWho();
   if (!$('.js-ac-who').dataset.edited) $('.js-ac-who').textContent = cfg.who || '2026 年底的我';
 }
+// 声音：真实一点的鼠标“咔哒”、八音盒“叮”、最后“我”的散开和弦
+let hookNoise = null;
+function noiseHit(t, dur, freq, q, vol) {
+  const ac = sfxCtx(); if (!ac) return;
+  if (!hookNoise) { hookNoise = ac.createBuffer(1, Math.round(ac.sampleRate * 0.25), ac.sampleRate); const d = hookNoise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  src.buffer = hookNoise; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f).connect(g).connect(ac.destination); src.start(t); src.stop(t + dur + 0.02);
+}
+function mouseClick() {
+  const ac = sfxCtx(); if (!ac) return; const t = ac.currentTime;
+  noiseHit(t, 0.012, 3800, 2.5, 0.9); tone(180, 0.03, 'sine', 0.25); noiseHit(t + 0.055, 0.01, 4600, 3, 0.5);
+}
+function bell(f, when, vol, dur = 1.2) { tone(f, dur, 'sine', vol, when); tone(f * 2, dur * 0.4, 'sine', vol * 0.35, when); tone(f * 3, dur * 0.15, 'sine', vol * 0.12, when); }
+const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.7, 1318.5, 1568, 1760, 2093];
+function popBlip(i, big) {
+  if (!big) return bell(PENTA[Math.min(i, PENTA.length - 1)], 0, 0.09);
+  [261.63, 329.63, 392, 493.88, 523.25].forEach((n, k) => bell(n, k * 0.06, 0.07, 2.6));
+  tone(130.81, 2.8, 'triangle', 0.1);
+}
+const dialogDing = () => { bell(1318.5, 0, 0.05, 0.6); bell(987.77, 0.12, 0.05, 0.9); };
+
+function clearGlyphs() { $('.js-glyphs').innerHTML = ''; }
+function glyphWin(ch, x, y, size, color, w) {
+  const el = document.createElement('section');
+  el.className = 'win glyph open';
+  el.style.cssText = `left:${Math.round(x)}px;top:${Math.round(y)}px;width:${w}px;z-index:${++zTop};--gs:${size}px;--gc:${color}`;
+  el.innerHTML = `<div class="tb"><span class="t">给${hookWho()}</span><button class="x" tabindex="-1">×</button></div><div class="g">${ch}</div>`;
+  el.querySelector('.x').onclick = e => { e.stopPropagation(); el.remove(); };
+  $$('.win').forEach(x => x.classList.add('inactive')); el.classList.remove('inactive');
+  $('.js-glyphs').append(el);
+}
+// 两排大字的位置（逻辑像素）；对话框放在它们下面（竖屏）或偏左（横屏），避开红色的“我”
+function hookLayout() {
+  const P = V.portrait, taskH = 32;
+  const top = P ? Math.round(V.H * 0.1) : Math.max(40, Math.round((V.H - taskH - 560) / 2));
+  return { P, top, y2: top + (P ? 118 : 190), dlgY: P ? top + 228 : top + 250 };
+}
 function playHook() {
-  hookTimers.forEach(clearTimeout); hookTimers = [];
+  hookTimers.forEach(t => { clearTimeout(t); clearInterval(t); }); hookTimers = [];
   $$('.win').forEach(w => w.classList.remove('open'));
+  clearGlyphs(); mood = ''; hookDlgN = 0; hookStarted = false;
   $('#startmenu').hidden = true;
   renderTasks();
+  const f = $('.js-hookfile'); f.hidden = false; f.classList.add('sel');
   screenEl.classList.remove('booting'); void screenEl.offsetWidth; screenEl.classList.add('booting');
   tone(110, 0.35, 'sine', 0.05);
   hookTimers.push(setTimeout(() => screenEl.classList.remove('booting'), 1100));
-  // 只有第一个窗口自动弹出；之后点一个才出现下一个，前面的窗口不关，层层叠在桌面上
-  hookTimers.push(setTimeout(() => openWin('w1'), 1900));
+}
+let hookStarted = false;
+function startHook() {
+  if (hookStarted) return;
+  hookStarted = true;
+  const L = hookLayout(), P = L.P, step = HOOK_STEP * 1000;
+  const ROW1 = ['终', '于', '见', '到', '你', '了'];
+  const ROW2 = hookAge() ? [...String(hookAge()), '岁', '的', '我'] : ['长', '大', '的', '我'];
+  const gs = P ? 48 : 96, w = P ? 78 : 140, wBig = P ? 104 : 180, gsBig = P ? 72 : 132;
+  const span = V.W - (P ? 16 : 80), left = (V.W - span) / 2, step1 = (span - w) / (ROW1.length - 1);
+  const span2 = span * 0.82, left2 = (V.W - span2) / 2, step2 = (span2 - wBig) / (ROW2.length - 1);
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const t0 = 850; // 双击后停一下（后期配乐可以从这里进）
+  ROW1.forEach((ch, i) => hookTimers.push(setTimeout(() => {
+    glyphWin(ch, left + i * step1 + rnd(-6, 6), L.top + rnd(-10, 10), gs, '#0A3FB8', w); popBlip(i);
+  }, t0 + i * step)));
+  const t2 = t0 + (ROW1.length + 2) * step;
+  ROW2.forEach((ch, i) => hookTimers.push(setTimeout(() => {
+    const last = i === ROW2.length - 1;
+    glyphWin(ch, left2 + i * step2 + rnd(-6, 6), L.y2 + rnd(-10, 10) - (last ? 18 : 0), last ? gsBig : gs, last ? '#D6455B' : '#1E7A2E', last ? wBig : w);
+    popBlip(ROW1.length + i, last);
+  }, t2 + i * step)));
+  hookTimers.push(setTimeout(() => hookDialog('w1'), t2 + (ROW2.length + 3) * step));
+}
+const HOOK_TEXT = {
+  w1: () => '我是 12 岁的你。\n那时候以为，\n' + (hookAge() ? hookAge() + ' 岁' : '长大了') + '什么都有了。',
+  w2: () => '所以，现在的你，\n快乐吗？',
+  w3: () => (mood === '开心' ? '真的吗？\n那我要听听，\n是什么让你开心的。' : '没关系。\n在我面前，\n不用假装。'),
+  w4: () => '这一年，\n我们一起把它存个档吧。',
+};
+let hookDlgN = 0;
+function hookDialog(id) {
+  const w = document.getElementById(id), p = w.querySelector('.js-type'), btns = w.querySelector('.btns');
+  const text = HOOK_TEXT[id]();
+  p.textContent = ''; btns.classList.add('wait');
+  if (id === 'w4') $('.js-later').hidden = true;
+  w.dataset.hook = hookDlgN++;
+  openWin(id, { sound: false });
+  dialogDing();
+  let i = 0;
+  const t = setInterval(() => {
+    if (i >= text.length || !w.classList.contains('open')) { clearInterval(t); btns.classList.remove('wait'); const d = w.querySelector('.b.def'); d && d.focus({ preventScroll: true }); return; }
+    const ch = text[i++]; p.textContent += ch;
+    if (!/[，。、？！\s…]/.test(ch)) keyClick();
+  }, 85);
+  hookTimers.push(t);
 }
 let mood = '';
 function chooseMood(m) {
-  mood = m;
-  if (m === '开心') { $('.js-mood-t').textContent = '真好。'; $('.js-mood-s').textContent = '那今晚就聊聊：今年到底是什么，让你开心的？'; }
-  else { $('.js-mood-t').textContent = '没关系，今晚不用假装开心。'; $('.js-mood-s').textContent = '我们把这一年慢慢聊完，聊完给它存个档。'; }
-  openWin('w3');
+  if ($('#w2 .btns').classList.contains('wait') || $('#w3').classList.contains('open')) return;
+  mood = m; mouseClick();
+  hookDialog('w3');
 }
 function moodNote() {
   return mood ? `\n（开场时我在弹窗里回答自己现在“${mood}”。先用一句话自然地接住这一点，再问问题。）` : '';
 }
+function closeHook() {
+  hookTimers.forEach(t => { clearTimeout(t); clearInterval(t); }); hookTimers = [];
+  ['w1', 'w2', 'w3', 'w4'].forEach(closeWin);
+  clearGlyphs(); $('.js-hookfile').hidden = true;
+}
 function openArchive() {
-  hookTimers.forEach(clearTimeout);
-  ['w1', 'w2', 'w3'].forEach(closeWin);
+  closeHook();
   clickSound();
   openWin('w-load', { sound: false });
   busy(true);
@@ -275,9 +374,10 @@ function openArchive() {
 }
 function later(w) {
   ding(330);
-  $('.js-mood-s').textContent = '别躲啦，2026 只剩 ' + $('.js-days').textContent + ' 天了，打开看一眼嘛～';
-  const l = w.offsetLeft; let k = 0;
-  const s = setInterval(() => { w.style.left = l + (k % 2 ? -6 : 6) + 'px'; if (++k > 5) { clearInterval(s); w.style.left = l + 'px'; } }, 45);
+  const l = $('.js-later'); l.hidden = false;
+  l.textContent = '别躲啦，2026 只剩 ' + $('.js-days').textContent + ' 天了，打开看一眼嘛～';
+  const x = w.offsetLeft; let k = 0;
+  const s = setInterval(() => { w.style.left = x + (k % 2 ? -6 : 6) + 'px'; if (++k > 5) { clearInterval(s); w.style.left = x + 'px'; } }, 45);
 }
 
 /* ======================= 会话状态 ======================= */
@@ -790,7 +890,7 @@ function setMode(n) {
   $('.paper').dataset.mode = n;
   $$('.preset').forEach(b => b.classList.toggle('on', Number(b.dataset.preset) === n));
 }
-function ensureMain() { if (!$('#w-main').classList.contains('open') || $('#w-main').dataset.min) { hookTimers.forEach(clearTimeout); ['w1', 'w2', 'w3'].forEach(closeWin); openWin('w-main', { sound: false }); resizeWave(); } }
+function ensureMain() { if (!$('#w-main').classList.contains('open') || $('#w-main').dataset.min) { closeHook(); openWin('w-main', { sound: false }); resizeWave(); } }
 function preset(n) {
   ensureMain();
   $('#startmenu').hidden = true;
@@ -1383,7 +1483,8 @@ const demo = {
 
 /* ======================= 事件 ======================= */
 const actions = {
-  'hook-hello': () => openWin('w2'),
+  'hook-start': () => startHook(),
+  'hook-next': e => { mouseClick(); const n = e.target.closest('[data-next]').dataset.next; if (!document.getElementById(n).classList.contains('open')) hookDialog(n); },
   'open-archive': openArchive,
   later: (e) => later(e.target.closest('.win')),
   'replay-hook': () => { $('#startmenu').hidden = true; playHook(); },
@@ -1443,7 +1544,7 @@ document.addEventListener('click', e => {
     const dbl = lastClick.el === icon && now - lastClick.t < 450;
     lastClick = { el: icon, t: now };
     if (dbl || V.portrait) { if (icon.dataset.open) openWin(icon.dataset.open); else actions[icon.dataset.act]?.(e); lastClick.el = null; }
-    else thunk();
+    mouseClick();
     return;
   }
   const task = t.closest('[data-task]');
@@ -1486,7 +1587,7 @@ window.addEventListener('keydown', e => {
   if (e.altKey && e.code === 'KeyE') { e.preventDefault(); ensureMain(); rehearseEnding(); return; }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key.toLowerCase();
-  if ($('#w2').classList.contains('open') && (k === 'y' || k === 'n')) { chooseMood(k === 'y' ? '开心' : '不开心'); return; }
+  if ($('#w2').classList.contains('open') && !$('#w3').classList.contains('open') && (k === 'y' || k === 'n')) { chooseMood(k === 'y' ? '开心' : '不太开心'); return; }
   if (e.key === 'Escape') { const w = topWin(); if (w && w.id !== 'w-main') { w.id === 'w-card' ? closeCard() : closeWin(w); } $('#startmenu').hidden = true; return; }
   if (e.key === 'Enter') { const w = topWin(); const d = w && w.querySelector('.btns .b.def'); if (d && !d.disabled) { e.preventDefault(); d.click(); } return; }
   if ($('#w-card').classList.contains('open') && k === 's') { exportCard(); return; }

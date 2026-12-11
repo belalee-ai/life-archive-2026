@@ -24,21 +24,28 @@
         <button class="icon" data-open="w-help"><img src="assets/icon-note.png" alt="" draggable="false"><span>说明.txt</span></button>
       </div>
 
-      <!-- ============ 幕 1：开场三连 ============ -->
-      <section class="win dlg" id="w1" data-title="提示" data-x="c-150" data-y="70" style="width:400px">
+      <!-- ============ 幕 1：开场。桌面正中一个文件，双击后大字窗口踩着节拍弹出，再接四个对话框 ============ -->
+      <button class="icon hookfile js-hookfile" data-act="hook-start" hidden><img src="assets/icon-note.png" alt="" draggable="false"><span class="js-hook-name">给长大的我</span></button>
+      <div class="glyphs js-glyphs"></div>
+      <section class="win dlg hookdlg" id="w1" data-title="提示" style="width:384px">
         <div class="tb"><i class="ti heart"></i><span class="t">提示</span><button class="x" data-close>×</button></div>
-        <div class="body"><i class="ico info"></i><div><p class="big">你好呀，<span class="js-who">2026 年底的你</span>。</p></div></div>
-        <div class="btns"><button class="b def" data-act="hook-hello">你好呀</button></div>
+        <div class="body"><i class="ico info"></i><div><p class="big js-type"></p></div></div>
+        <div class="btns"><button class="b def" data-act="hook-next" data-next="w2">确定</button></div>
       </section>
-      <section class="win dlg" id="w2" data-title="Question.exe" data-x="c-120" data-y="160" style="width:460px">
+      <section class="win dlg hookdlg" id="w2" data-title="Question.exe" style="width:384px">
         <div class="tb"><i class="ti q"></i><span class="t">Question.exe</span><button class="x" data-close>×</button></div>
-        <div class="body"><i class="ico q"></i><div><p class="big js-hook-q">12 岁以为长大就什么都有了——<br/>现在的你，快乐吗？</p></div></div>
-        <div class="btns"><button class="b def" data-mood="开心">开心(<u>Y</u>)</button><button class="b" data-mood="不开心">不开心(<u>N</u>)</button></div>
+        <div class="body"><i class="ico q"></i><div><p class="big js-type"></p></div></div>
+        <div class="btns"><button class="b" data-mood="开心">开心(<u>Y</u>)</button><button class="b def" data-mood="不太开心">不太开心(<u>N</u>)</button></div>
       </section>
-      <section class="win dlg" id="w3" data-title="2026_人生存档" data-x="c-90" data-y="285" style="width:440px">
+      <section class="win dlg hookdlg" id="w3" data-title="12岁的我" style="width:384px">
+        <div class="tb"><i class="ti heart"></i><span class="t">12岁的我</span><button class="x" data-close>×</button></div>
+        <div class="body"><i class="ico info"></i><div><p class="big js-type"></p></div></div>
+        <div class="btns"><button class="b def" data-act="hook-next" data-next="w4">嗯</button></div>
+      </section>
+      <section class="win dlg hookdlg" id="w4" data-title="2026_人生存档" style="width:384px">
         <div class="tb"><i class="ti folder"></i><span class="t">2026_人生存档</span><button class="x" data-close>×</button></div>
-        <div class="body"><i class="ico heart"></i><div><p class="big js-mood-t">没关系，今晚不用假装开心。</p><p class="sub js-mood-s">我们把这一年慢慢聊完，聊完给它存个档。</p></div></div>
-        <div class="btns"><button class="b def" data-act="open-archive">[ 打开 2026 人生存档 ]</button><button class="b" data-act="later">再等等</button></div>
+        <div class="body"><i class="ico heart"></i><div><p class="big js-type"></p><p class="sub js-later" hidden></p></div></div>
+        <div class="btns"><button class="b def wide" data-act="open-archive">打开 2026 人生存档</button><button class="b" data-act="later">再等等</button></div>
       </section>
       <section class="win dlg" id="w-load" data-title="正在打开…" data-x="c-170" data-y="230" style="width:340px">
         <div class="tb"><span class="t">正在打开…</span></div>
