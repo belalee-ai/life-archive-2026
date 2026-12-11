@@ -4,6 +4,8 @@
 
 界面是一台 2008 年的家用电脑：蓝色标题栏的窗口、像素电脑字体（Fusion Pixel）、开机亮线、任务栏时钟和「日期和时间」倒计时。每个窗口都是能点的系统对话框，比如「现在的你，快乐吗？」可以点「开心 / 不太开心」。
 
+**在线使用**：https://life2026.belalee.workers.dev
+
 BYOK：每个人填自己在 [platform.moss.cn](https://platform.moss.cn/) 领的 API Key 即可使用（MOSS-Live 1.1 限免至 12 月 20 日）。
 
 ## 本地运行
@@ -22,8 +24,10 @@ npm start            # → http://localhost:8787
 代码放在 GitHub，网页用 Cloudflare Workers 托管（免费）。GitHub Pages 只能放静态页面，跑不了语音需要的 WebSocket 转发，所以不用 Pages。
 
 ```bash
-npx wrangler deploy
+npx wrangler deploy   # → https://life2026.belalee.workers.dev
 ```
+
+Worker 名是 `life2026`（见 `wrangler.toml`），账户子域名是 `belalee`。
 
 也可以在 Cloudflare 后台把 Worker 连接到这个 GitHub 仓库，之后每次推送自动部署。
 

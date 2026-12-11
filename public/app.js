@@ -294,7 +294,7 @@ function playHook() {
   $('#startmenu').hidden = true;
   renderTasks();
   const f = $('.js-hookfile'); f.hidden = false; f.classList.add('sel');
-  screenEl.classList.remove('booting'); void screenEl.offsetWidth; screenEl.classList.add('booting');
+  screenEl.classList.remove('booting'); void screenEl.offsetWidth; screenEl.classList.add('booting'); screenEl.classList.remove('preboot');
   tone(110, 0.35, 'sine', 0.05);
   hookTimers.push(setTimeout(() => screenEl.classList.remove('booting'), 1100));
 }
@@ -1652,6 +1652,7 @@ window.addEventListener('resize', fitScreen);
   renderConnect();
   const loop = () => { if (demo.on) demo.render(); else renderState(); drawWave(); tickTimer(); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
+  if (params.has('demo') || params.get('stage') === 'work') screenEl.classList.remove('preboot');
   if (params.has('demo')) { setTimeout(() => demo.start(), 200); }
   else if (params.get('stage') === 'work') { openWin('w-main', { sound: false }); resizeWave(); }
   else playHook();

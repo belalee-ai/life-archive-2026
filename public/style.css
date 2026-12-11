@@ -30,6 +30,7 @@ button, a, label, input[type="checkbox"] { cursor: var(--cur-hand); }
 @keyframes flick { 0%, 100% { opacity: 1; } 47% { opacity: .94; } 48% { opacity: 1; } }
 .boot { position: absolute; inset: 0; z-index: 950; background: #000; pointer-events: none; display: none; }
 .boot i { position: absolute; left: 0; right: 0; top: 50%; height: 3px; background: #fff; box-shadow: 0 0 24px #fff; transform: scaleX(0); }
+.preboot .boot { display: block; } /* 刷新时先全黑，等开机过渡再露出桌面 */
 .booting .boot { display: block; animation: open .45s .5s steps(5) forwards; }
 .booting .boot i { animation: line .5s steps(6) forwards; }
 @keyframes line { to { transform: scaleX(1); } }
