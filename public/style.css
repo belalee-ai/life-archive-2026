@@ -38,8 +38,9 @@ button, a, label, input[type="checkbox"] { cursor: var(--cur-hand); }
 
 /* ---------- 桌面 ---------- */
 .desk { position: absolute; inset: 0; font-family: var(--px); font-size: 14px; color: #000; -webkit-font-smoothing: none; }
-.wall { position: absolute; inset: 0 0 32px 0; background: url(assets/wallpaper-meadow.jpg) center 62%/cover no-repeat, linear-gradient(160deg, #3F7FD9 0%, #2E64C4 55%, #234FA6 100%); }
-.desk[data-wall="sea"] .wall { background: url(assets/wallpaper.jpg) center/cover no-repeat, linear-gradient(160deg, #3F7FD9 0%, #2E64C4 55%, #234FA6 100%); }
+.wall { position: absolute; inset: 0 0 32px 0; background: linear-gradient(160deg, #3F7FD9 0%, #2E64C4 55%, #234FA6 100%); }
+.wall img { width: 100%; height: 100%; object-fit: cover; object-position: center 62%; pointer-events: none; }
+.desk[data-wall="sea"] .wall img { object-position: center; }
 .icons { position: absolute; left: 10px; top: 10px; display: grid; gap: 14px; }
 .icon { width: 80px; display: grid; justify-items: center; gap: 4px; background: none; border: 0; padding: 2px; color: #fff; font: 13px var(--px); }
 .icon img { width: 44px; height: 44px; display: block; pointer-events: none; }

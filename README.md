@@ -4,9 +4,9 @@
 
 界面是一台 2008 年的家用电脑：蓝色标题栏的窗口、像素电脑字体（Fusion Pixel）、开机亮线、任务栏时钟和「日期和时间」倒计时。每个窗口都是能点的系统对话框，比如「现在的你，快乐吗？」可以点「开心 / 不太开心」。
 
-**在线使用**：https://life2026.belalee.workers.dev
+李贝拉Bela 制作 · [打开 2026 人生存档](https://2026life.belaleeai.com/) · [免 Key 演示](https://2026life.belaleeai.com/?demo=1)
 
-BYOK：每个人填自己在 [platform.moss.cn](https://platform.moss.cn/) 领的 API Key 即可使用（MOSS-Live 1.1 限免至 12 月 20 日）。
+语音深聊需要填入自己在 [MOSS 平台](https://platform.moss.cn/) 领取的 API Key。服务的可用性与费用以该平台为准。
 
 ## 本地运行
 
@@ -19,19 +19,36 @@ npm start            # → http://localhost:8787
 
 > 请用 Chrome / Edge。Safari 能聊天，但摄像头不会连续推流，只在点「让它看看」时发一张截图。
 
-## 发布
+## 发布与维护
 
-代码放在 GitHub，网页用 Cloudflare Workers 托管（免费）。GitHub Pages 只能放静态页面，跑不了语音需要的 WebSocket 转发，所以不用 Pages。
+正式入口为 [2026life.belaleeai.com](https://2026life.belaleeai.com/)。`wrangler.toml` 将这个子域名直接连接到 Workers Free 上的 `life-archive-2026`，由 Cloudflare 管理 DNS 与 HTTPS。主域名保留给个人官网。未开启 workers.dev、预览域名或自动构建。
+
+在仓库根目录更新到需要发布的 `main` 版本，确认当前 Cloudflare 账户管理 `belaleeai.com`，再执行以下命令。只推送 GitHub 不会触发上线。
 
 ```bash
-npx wrangler deploy   # → https://life2026.belalee.workers.dev
+npx wrangler@4 login
+npx wrangler@4 whoami
+npx wrangler@4 deploy --dry-run
+npx wrangler@4 deploy
 ```
 
-Worker 名是 `life2026`（见 `wrangler.toml`），账户子域名是 `belalee`。
+`public/` 由 Workers Static Assets 提供。`worker/index.js` 处理 `/config.json` 和实时语音的 `/ws`。浏览器通过 WebSocket 子协议传递用户自己的 Key，Worker 只用于向 MOSS 鉴权。没有配置站长共享 Key。勾选记住后，Key 保存在该浏览器。语音、摄像头画面和用户分享的图片会传给 MOSS，本站不会把它们写入 R2。
 
-也可以在 Cloudflare 后台把 Worker 连接到这个 GitHub 仓库，之后每次推送自动部署。
+### 更新公开图片
 
-`worker/index.js` 负责静态页面 + WebSocket 透传：浏览器不能在 WebSocket 握手里带 `Authorization` 头，所以由它把用户自己的 Key 放进上游握手头。Key 不落盘、不记录。握手成功后连接直通（语音不经过 Worker 代码），免费版的 CPU 时间限制不会掐断长时间通话。通话中意外断线时，网页会自动重连并带上原来的 session_id，MOSS 接着刚才的对话（最多连续重试 3 次）。`server.mjs` 是同样功能的 Node 版本（本地或自己的服务器）。
+只有两张壁纸、光盘和光驱插图通过 [CDN](https://cdn.belaleeai.com/life-archive-2026/wallpaper-meadow.jpg) 加载。线上加载出错或等待超过 4.5 秒会改用站内副本。本地开发直接用 `public/assets/`。字体、导出用的封面和代码留在站内。无需给 Worker 绑定 R2 写权限。
+
+替换这四张图时，先更新 `public/assets/`，再从项目根目录同步到 R2 Standard 公开桶。缓存时间为一天。同名图片需要立即刷新时，可在 Cloudflare 按文件 URL 清除缓存。请勿把私人文件放入该桶。
+
+```bash
+for file in wallpaper-meadow.jpg wallpaper.jpg cd-disc.png drive.png; do
+  case "$file" in *.jpg) mime=image/jpeg ;; *.png) mime=image/png ;; esac
+  npx wrangler@4 r2 object put "belaleeai-public/life-archive-2026/$file" --remote \
+    --file "public/assets/$file" --content-type "$mime" --cache-control "public, max-age=86400" || break
+done
+```
+
+发布后打开 [配置接口](https://2026life.belaleeai.com/config.json) 确认 `serverKey` 为 `false`，再使用上方免 Key 演示检查桌面和交互。真实语音测试需要自己的 MOSS Key 和麦克风授权。
 
 ## 五幕
 

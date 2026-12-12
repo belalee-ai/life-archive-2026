@@ -35,6 +35,31 @@ const fmtDate = d => `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDat
 
 /* ======================= 屏幕：逻辑像素 + 等比放大 ======================= */
 const vp = $('#vp'), desk = $('#desk'), screenEl = $('#screen');
+// 仅公开插画走 R2。导出时绘入画布的封面、字体和用户图片不经过该域名。
+const artBase = 'https://cdn.belaleeai.com/life-archive-2026/';
+function loadArt(img, file) {
+  const local = 'assets/' + file;
+  if (location.hostname !== '2026life.belaleeai.com') {
+    img.src = local;
+    return;
+  }
+  // 切换壁纸时取消上一次的超时回退，避免旧图覆盖新选择。
+  clearTimeout(img.fallbackTimer);
+  const finish = () => {
+    clearTimeout(img.fallbackTimer);
+    img.onload = img.onerror = null;
+  };
+  const fallback = () => { finish(); img.src = local; };
+  img.onload = finish;
+  img.onerror = fallback;
+  img.fallbackTimer = setTimeout(fallback, 4500);
+  img.src = artBase + file;
+}
+function setWallpaper() {
+  const sea = cfg.wall === 'sea';
+  desk.dataset.wall = sea ? 'sea' : 'meadow';
+  loadArt($('.wall img'), sea ? 'wallpaper.jpg' : 'wallpaper-meadow.jpg');
+}
 const V = { W: 1024, H: 640, k: 1, portrait: false };
 function fitScreen() {
   const vw = innerWidth, vh = innerHeight;
@@ -1580,7 +1605,7 @@ const actions = {
     if (cfg.age && !cfg.who) cfg.who = `${cfg.age} 岁的我`;
     cfg.autoLook = $('.js-auto-look').checked;
     cfg.scan = $('.js-scan').checked;
-    cfg.wall = $('.js-wall').value; store.set('wall', cfg.wall); desk.dataset.wall = cfg.wall;
+    cfg.wall = $('.js-wall').value; store.set('wall', cfg.wall); setWallpaper();
     store.set('who', cfg.who); store.set('age', cfg.age); store.set('autoLook', cfg.autoLook); store.set('scan', cfg.scan);
     screenEl.classList.toggle('noscan', !cfg.scan);
     applyWho(); closeWin('w-settings');
@@ -1673,7 +1698,8 @@ window.addEventListener('resize', fitScreen);
 /* ======================= 启动 ======================= */
 (async function boot() {
   screenEl.classList.toggle('noscan', !cfg.scan);
-  desk.dataset.wall = cfg.wall === 'sea' ? 'sea' : 'meadow';
+  setWallpaper();
+  $$('img[data-art]').forEach(img => loadArt(img, img.dataset.art));
   applyWho();
   buildCalendar();
   fitScreen();

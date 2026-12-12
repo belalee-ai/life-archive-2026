@@ -1,6 +1,9 @@
-name = "life2026"
+name = "life-archive-2026"
 main = "worker/index.js"
 compatibility_date = "2026-11-01"
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "2026life.belaleeai.com", custom_domain = true }]
 
 [assets]
 directory = "./public"

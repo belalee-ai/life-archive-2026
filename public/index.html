@@ -3,8 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>2026 人生存档</title>
-  <meta name="description" content="用实时语音，和 AI 认真聊一聊你的 2026，聊完生成一张专属《2026 人生存档卡》。" />
+  <title>2026 人生存档｜和 AI 语音回顾这一年 · 李贝拉Bela</title>
+  <meta name="description" content="李贝拉Bela 制作的《2026 人生存档》。用自己的 MOSS API Key 开启实时语音，和 AI 聊聊这一年，生成可编辑的存档卡和年度回顾报告。" />
+  <meta name="author" content="李贝拉Bela" />
+  <link rel="author" href="https://github.com/belalee-ai" />
+  <link rel="canonical" href="https://2026life.belaleeai.com/" />
+  <link rel="preconnect" href="https://cdn.belaleeai.com" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:site_name" content="2026 人生存档" />
+  <meta property="og:title" content="2026 人生存档｜和 AI 语音回顾这一年 · 李贝拉Bela" />
+  <meta property="og:description" content="用自己的 MOSS API Key 开启实时语音，和 AI 聊聊这一年，生成可编辑的存档卡和年度回顾报告。" />
+  <meta property="og:url" content="https://2026life.belaleeai.com/" />
+  <meta property="og:image" content="https://2026life.belaleeai.com/assets/cover-default.jpg" />
+  <meta property="og:image:alt" content="《2026 人生存档》默认封面" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "2026 人生存档",
+    "url": "https://2026life.belaleeai.com/",
+    "inLanguage": "zh-CN",
+    "description": "用自己的 MOSS API Key 开启实时语音，和 AI 聊聊这一年，生成可编辑的存档卡和年度回顾报告。",
+    "image": "https://2026life.belaleeai.com/assets/cover-default.jpg",
+    "author": {
+      "@type": "Person",
+      "name": "李贝拉",
+      "alternateName": "李贝拉Bela",
+      "url": "https://github.com/belalee-ai"
+    }
+  }
+  </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M1 3h5l1 2h8v9H1z' fill='%23F4D26B' stroke='%23000'/%3E%3Cpath d='M7 8h1v1h1V8h1v2H9v1H8v-1H7z' fill='%23D6455B'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -12,7 +41,7 @@
 <div class="screen crt preboot" id="screen">
   <div class="vp" id="vp">
     <div class="desk" id="desk">
-      <div class="wall"></div>
+      <div class="wall"><img alt="" draggable="false" fetchpriority="high" /></div>
 
       <!-- ============ 桌面图标（双击打开；手机上单击） ============ -->
       <div class="icons">
@@ -160,7 +189,7 @@
           <p class="sub">没有 Key？<a href="https://platform.moss.cn/" target="_blank" rel="noopener">点击这里</a></p>
           <input class="field js-key-input" type="password" placeholder="sk-..." autocomplete="off" spellcheck="false" />
           <label class="chk"><input type="checkbox" class="js-key-remember" checked /> 记在这台电脑的浏览器里</label>
-          <p class="sub fine">Key 只存在这台电脑的浏览器里。</p>
+          <p class="sub fine">连接时，网站通过 Cloudflare Worker 将 Key 发给 MOSS 验证。勾选后，本浏览器会保存 Key。</p>
         </div></div>
         <div class="btns"><button class="b" data-act="clear-key">清除</button><button class="b" data-close>取消</button><button class="b def" data-act="save-key">连接</button></div>
       </section>
@@ -180,7 +209,7 @@
       <section class="win" id="w-burn" data-title="正在刻录" data-x="c-300" data-y="c-190" style="width:600px">
         <div class="tb"><i class="ti disk"></i><span class="t">正在刻录：2026_人生存档</span></div>
         <div class="burn">
-          <div class="drive"><img class="disc" src="assets/cd-disc.png" alt="" /><img class="drv" src="assets/drive.png" alt="" /></div>
+          <div class="drive"><img class="disc" data-art="cd-disc.png" alt="" fetchpriority="low" /><img class="drv" data-art="drive.png" alt="" fetchpriority="low" /></div>
           <ol class="tracks js-tracks"></ol>
         </div>
         <div class="burn-info"><span class="js-burn-status">正在写入……</span><span>写入速度 4x</span></div>
@@ -213,8 +242,8 @@
 
       <section class="win" id="w-help" data-title="使用说明.txt - 记事本" data-x="c-260" data-y="c-180" style="width:520px">
         <div class="tb"><i class="ti note"></i><span class="t">使用说明.txt - 记事本</span><button class="x" data-close>×</button></div>
-        <div class="notepad">2026 人生存档 · 怎么用
-————————————————
+        <div class="notepad">2026 人生存档 · <a href="https://github.com/belalee-ai" target="_blank" rel="noopener">李贝拉Bela</a> 制作
+作品主页 <a href="https://2026life.belaleeai.com/">https://2026life.belaleeai.com/</a>
 1. 点 ① 倾听，初次使用要填 MOSS API Key
    （填 Key 的窗口里有获取入口）。
 2. 直接开口聊。想多久都行，它会静候不抢话；
@@ -226,8 +255,9 @@
    一键保存高清图片。
 
 快捷键：1 2 3 切换预设 · 空格 麦克风 · C 摄像头 · P 照片
-隐私：语音和画面只在你和 MOSS 之间实时传输；
-      照片和存档卡只在你自己的浏览器里生成。</div>
+实时对话通过 Cloudflare Worker 连接 MOSS。
+MOSS 会收到你的语音、你分享的照片和摄像头画面。
+本站不会将这些内容上传到 R2。存档卡在浏览器中生成。</div>
       </section>
 
       <!-- ============ 开始菜单 ============ -->
