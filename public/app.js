@@ -313,6 +313,7 @@ function hookLayout() {
   return { P, top, y2: top + (P ? 118 : 190), dlgY: P ? top + 228 : top + 250 };
 }
 function playHook() {
+  restorePersonalCard();
   hookTimers.forEach(t => { clearTimeout(t); clearInterval(t); }); hookTimers = [];
   $$('.win').forEach(w => w.classList.remove('open'));
   clearGlyphs(); mood = ''; hookDlgN = 0; hookStarted = false;
@@ -1136,7 +1137,7 @@ function onToolCall(d) {
   let args = {};
   try { args = typeof d.arguments === 'string' ? JSON.parse(d.arguments) : (d.arguments || {}); } catch {}
   S.cardPending = false; clearTimeout(S.cardTimer);
-  fillCard(args);
+  fillCard(args); savePersonalCard();
   if (!E.on) openBurn();
   const moments = Array.isArray(args.moments) && args.moments.length ? args.moments : deriveMoments();
   finishBurn(moments, () => {
@@ -1149,7 +1150,7 @@ function onToolCall(d) {
 function fallbackCard() {
   S.cardPending = false;
   const lastAi = [...S.utter].reverse().find(u => u.role === 'ai');
-  fillCard({ pattern: lastAi ? lastAi.text : '' }, true);
+  fillCard({ pattern: lastAi ? lastAi.text : '' }, true); savePersonalCard();
   if (!E.on) openBurn();
   finishBurn(deriveMoments(), () => { toast('MOSS 这次没写完卡片，已用最后的收尾话垫上——卡片上的字可以直接点击修改', 6000); eAt(1200, finishEnding); });
 }
@@ -1180,7 +1181,7 @@ function lightFor(t) {
 }
 // 隐藏实拍辅助 Alt+E：不连 MOSS，完整预演一遍收尾存档动效（博主预置内容）
 function rehearseEnding() {
-  fillCard(BELA_CARD);
+  previewBelaCard();
   openBurn();
   eAt(2600, () => finishBurn(BELA_CARD.moments, () => {
     E.phase = 'speaking';
@@ -1206,8 +1207,32 @@ function finishEnding() {
 }
 
 let cardReport = null;
+// 实拍页和快捷键预演只在内存里编辑示例卡。关闭预演时连同空字段一起还原。
+let personalCard = null;
+function isSampleCard() { return BELA || !!personalCard; }
+function savePersonalCard() {
+  if (!isSampleCard()) store.set('card', readCard());
+}
+function previewBelaCard() {
+  if (!isSampleCard()) {
+    personalCard = {
+      fields: $$('.js-acard [contenteditable]').map(el => [el, el.textContent]),
+      report: cardReport, theme: cardTheme(), edited: $('.js-ac-who').dataset.edited,
+    };
+  }
+  fillCard(BELA_CARD);
+}
+function restorePersonalCard() {
+  if (!personalCard) return;
+  for (const [el, text] of personalCard.fields) el.textContent = text;
+  if (!personalCard.edited) delete $('.js-ac-who').dataset.edited;
+  cardReport = personalCard.report;
+  if (cardTheme() !== personalCard.theme) setCardTheme(personalCard.theme);
+  personalCard = null;
+}
 function setText(sel, v) { const e = $(sel); if (v != null) e.textContent = v; }
 function fillCard(c, partial = false) {
+  if (c !== BELA_CARD) restorePersonalCard();
   const keys = $$('.js-ac-keys span');
   const kw = Array.isArray(c.keywords) ? c.keywords : (typeof c.keywords === 'string' ? c.keywords.split(/[、,，·\s]+/) : []);
   keys.forEach((s, i) => { if (kw[i]) s.textContent = kw[i].replace(/^#\s*/, ''); });
@@ -1221,7 +1246,6 @@ function fillCard(c, partial = false) {
   setText('.js-ac-closing', c.closing_note || (partial ? '慢一点没关系，每一步都算数。' : null));
   if (c.who) $('.js-ac-who').textContent = c.who;
   if (Array.isArray(c.report) && c.report.length) cardReport = c.report;
-  store.set('card', readCard());
 }
 function readCard() {
   return {
@@ -1235,7 +1259,7 @@ function readCard() {
 }
 function openCard(opts = {}) {
   if (!$('.js-ac-pattern').textContent.trim()) {
-    const saved = store.get('card');
+    const saved = isSampleCard() ? BELA_CARD : store.get('card');
     if (saved && saved.pattern) fillCard(saved);
     else { showMsg('我的存档', '还没有存档卡。', '聊完后点 ③ 灵魂 就会生成。'); return; }
   }
@@ -1266,7 +1290,7 @@ function setCardTheme(t) {
   if (!['win', 'print', 'dos', 'hk'].includes(t)) t = 'win';
   $('.js-acard').dataset.cardtheme = t;
   $$('.js-themes [data-ct]').forEach(b => b.classList.toggle('on', b.dataset.ct === t));
-  store.set('cardTheme', t);
+  if (!isSampleCard()) store.set('cardTheme', t);
   applyCardPhoto().then(shrinkCard);
 }
 async function applyCardPhoto() {
@@ -1296,7 +1320,7 @@ async function applyCardPhoto() {
 }
 // 完整报告：像记事本一样展开，每一节一个标题 + 几段话
 function openReport() {
-  const r = cardReport || store.get('card')?.report;
+  const r = cardReport || (isSampleCard() ? BELA_CARD.report : store.get('card')?.report);
   if (!r || !r.length) { showMsg('2026_完整报告.txt', '这次还没有完整报告。', '聊完后点 ③ 灵魂，MOSS 会同时写好存档卡和完整报告。'); return; }
   cardReport = r;
   const box = $('.js-report'); box.innerHTML = '';
@@ -1324,11 +1348,11 @@ function shrinkCard() {
   let k = 1; c.style.setProperty('--k', k);
   while (c.scrollHeight > 962 && k > 0.72) { k -= 0.04; c.style.setProperty('--k', k.toFixed(2)); }
 }
-function closeCard() { if (E.on) finishEnding(); closeWin('w-card'); S.cardPending = false; clearTimeout(S.cardTimer); }
+function closeCard() { if (E.on) finishEnding(); closeWin('w-card'); restorePersonalCard(); S.cardPending = false; clearTimeout(S.cardTimer); }
 
 async function exportCard() {
   if (!window.html2canvas) { toast('导出组件还在加载，稍等一秒再点'); return; }
-  store.set('card', readCard());
+  savePersonalCard();
   const src = $('.js-acard');
   const holder = document.createElement('div');
   holder.style.cssText = 'position:fixed;left:-10000px;top:0;width:720px;height:960px;';
@@ -1661,7 +1685,7 @@ function fillSettings() {
 $('.js-key-input').addEventListener('keydown', e => e.key === 'Enter' && actions['save-key']());
 $$('.js-auto-mode').forEach(x => x.addEventListener('change', e => actions['toggle-auto'](e)));
 $('.js-file-main').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) vision.setPhoto(f); });
-$('.js-acard').addEventListener('input', e => { if (e.target.closest('.js-ac-who')) $('.js-ac-who').dataset.edited = '1'; store.set('card', readCard()); shrinkCard(); });
+$('.js-acard').addEventListener('input', e => { if (e.target.closest('.js-ac-who')) $('.js-ac-who').dataset.edited = '1'; savePersonalCard(); shrinkCard(); });
 
 // 拖入照片
 let dragDepth = 0;
@@ -1678,7 +1702,7 @@ window.addEventListener('drop', e => {
 window.addEventListener('keydown', e => {
   const tgt = e.target;
   if (tgt.closest && tgt.closest('input, textarea, [contenteditable="true"]')) return;
-  if (e.altKey && e.code === 'KeyD') { e.preventDefault(); fillCard(BELA_CARD); openCard(); return; } // 隐藏实拍辅助
+  if (e.altKey && e.code === 'KeyD') { e.preventDefault(); previewBelaCard(); openCard(); return; } // 隐藏实拍辅助
   if (e.altKey && e.code === 'KeyE') { e.preventDefault(); ensureMain(); rehearseEnding(); return; }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key.toLowerCase();
@@ -1706,7 +1730,7 @@ window.addEventListener('resize', fitScreen);
   tickClock(); setInterval(tickClock, 1000);
   setCardTheme(params.get('card') || store.get('cardTheme', 'win'));
   $$('.js-auto-mode').forEach(x => (x.checked = cfg.autoMode));
-  const saved = store.get('card');
+  const saved = BELA ? null : store.get('card');
   if (BELA) fillCard(BELA_CARD); else if (saved && saved.pattern) fillCard(saved);
   try { const r = await fetch('config.json', { cache: 'no-store' }); if (r.ok) serverKey = !!(await r.json()).serverKey; } catch {}
   renderConnect();
