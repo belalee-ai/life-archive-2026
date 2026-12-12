@@ -40,9 +40,14 @@ npm start
 
 ## 发布到 Cloudflare
 
-正式入口为 [2026life.belaleeai.com](https://2026life.belaleeai.com/)。`wrangler.toml` 将这个子域名直接连接到 Workers Free 上的 `life-archive-2026`，由 Cloudflare 管理 DNS 与 HTTPS。主域名保留给个人官网。未开启 workers.dev、预览域名或自动构建。
+推送或合并到本仓库的 `main` 分支后，Cloudflare Workers Builds 会在仓库根目录检查 Worker 和页面脚本，再按 [wrangler.toml](../wrangler.toml) 把 `life-archive-2026` 发布到 [2026life.belaleeai.com](https://2026life.belaleeai.com/)。其他分支不构建预览。主域名保留给个人官网。
 
-在仓库根目录更新到需要发布的 `main` 版本，确认当前 Cloudflare 账户管理 `belaleeai.com`，再执行以下命令。只推送 GitHub 不会触发上线。
+可以在 GitHub 最近一次提交旁查看 Cloudflare 检查结果，或在 Cloudflare 控制台打开该 Worker 的构建记录，核对提交编号。构建通过后用[免 Key 演示](https://2026life.belaleeai.com/?demo=1)确认线上效果。R2 图片单独更新，见下文。
+
+<details>
+<summary>仅在需要手动补发时使用</summary>
+
+在仓库根目录确认已切换到正确的提交，并核对 Cloudflare 账户后运行。
 
 ```bash
 npx wrangler@4 login
@@ -50,6 +55,8 @@ npx wrangler@4 whoami
 npx wrangler@4 deploy --dry-run
 npx wrangler@4 deploy
 ```
+
+</details>
 
 `public/` 由 Workers Static Assets 提供。`worker/index.js` 处理 `/config.json` 和实时语音的 `/ws`。浏览器通过 WebSocket 子协议传递用户自己的 Key，Worker 将 Key 转交给 MOSS 验证。没有配置站长共享 Key。勾选记住后，Key 保存在该浏览器。语音、摄像头画面和用户分享的图片会传给 MOSS，本站不会把它们写入 R2。
 
